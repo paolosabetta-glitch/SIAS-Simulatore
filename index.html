@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SIAS — Simulatore Interattivo di Autoprotezione Sismica | OGVL</title>
+    <style>
+        :root {
+            --primary-bg: #2c3e50;
+            --box-bg: rgba(255, 255, 255, 0.96);
+            --text-color: #333;
+            --btn-color: #3498db;
+            --btn-hover: #2980b9;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0f172a;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #game-container {
+            width: 100vw;
+            max-width: 860px;
+            height: 100vh;
+            max-height: 620px;
+            background-color: var(--primary-bg);
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+
+        /* --- STILI CONDIVISI PULSANTI E INPUT --- */
+        .btn {
+            background-color: var(--btn-color);
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            margin: 4px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: block;
+            width: 100%;
+            text-align: left;
+            border-left: 5px solid #2980b9;
+        }
+        .btn:hover { background-color: var(--btn-hover); transform: translateX(4px); }
+        .btn-center { text-align: center; border-left: none; width: auto; display: inline-block; padding: 12px 26px; font-size: 1.05rem; }
+
+        input[type="text"] {
+            padding: 12px;
+            font-size: 1.05rem;
+            border-radius: 6px;
+            border: 2px solid #bdc3c7;
+            width: 80%;
+            max-width: 320px;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus { border-color: #3498db; }
+
+        /* --- MASCHERA INTRODUTTIVA E MENU --- */
+        .full-screen-menu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e293b, #334155);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 24px 32px;
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        .mute-toggle-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            padding: 7px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            z-index: 60;
+        }
+        .mute-toggle-btn:hover { background: rgba(255, 255, 255, 0.25); border-color: white; }
+
+        .logo-img { width: 115px; height: auto; margin-bottom: 10px; object-fit: contain; }
+        
+        h1 { margin: 0 0 8px 0; font-size: 2rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        p.intro-text { font-size: 0.96rem; line-height: 1.5; margin: 6px 0 12px 0; max-width: 640px; text-align: center; }
+
+        #btn-start-game {
+            background-color: #27ae60;
+            border-radius: 30px;
+            margin-top: 12px;
+            margin-bottom: 36px;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.35);
+        }
+        #btn-start-game:hover { background-color: #219653; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(39, 174, 96, 0.45); }
+        
+        .btn-outline-danger {
+            background-color: transparent;
+            color: #f87171;
+            border: 1px solid #f87171;
+            padding: 7px 18px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            border-left: 1px solid #f87171;
+            width: auto;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+        .btn-outline-danger:hover { background-color: #ef4444; color: white; transform: none; }
+
+        #btn-exit-game {
+            position: absolute;
+            bottom: 14px;
+            right: 14px;
+            margin: 0;
+            padding: 6px 14px;
+            letter-spacing: 0.5px;
+            z-index: 70;
+        }
+
+        .footer-info {
+            position: absolute;
+            bottom: 12px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 0.76rem;
+            color: #cbd5e1;
+            line-height: 1.35;
+            z-index: 10;
+            padding: 0 70px;
+        }
+
+        /* --- HUB SELEZIONE AMBIENTE --- */
+        .menu-cards-container {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+        .menu-card {
+            background: white;
+            border-radius: 10px;
+            padding: 12px;
+            width: 185px;
+            text-align: center;
+            cursor: pointer;
+            color: #1e293b;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 4px solid transparent;
+        }
+        .menu-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.5); border-color: #27ae60; }
+        .menu-card img { width: 100%; height: 115px; object-fit: cover; border-radius: 5px; margin-bottom: 8px; background-color: #bdc3c7; }
+        .menu-card h3 { margin: 0; font-size: 1.1rem; }
+        
+        .menu-card.locked { opacity: 0.6; filter: grayscale(80%); cursor: not-allowed; }
+        .menu-card.locked:hover { transform: none; box-shadow: none; border-color: transparent; }
+
+        /* --- SCHERMATE DI GIOCO --- */
+        #game-screen { display: none; width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
+        
+        #scene-bg {
+            width: 100%;
+            height: 100%;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-color: #1a1a1a;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: filter 0.3s;
+        }
+        
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both infinite; filter: blur(1px); }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-4px, 4px, 0); }
+            20%, 80% { transform: translate3d(5px, -4px, 0); }
+            30%, 50%, 70% { transform: translate3d(-7px, 6px, 0); }
+            40%, 60% { transform: translate3d(7px, -6px, 0); }
+        }
+
+        #ui-layer { position: absolute; bottom: 0; width: 100%; padding: 10px 16px; z-index: 10; }
+        #stats-bar {
+            position: absolute;
+            top: 12px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.05rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.9);
+            z-index: 10;
+        }
+        #level-indicator { background: rgba(0,0,0,0.6); padding: 4px 14px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.3); font-size: 0.95rem; }
+
+        #dialogue-box { background-color: var(--box-bg); padding: 12px 15px; border-radius: 8px; box-shadow: 0 -5px 15px rgba(0,0,0,0.45); border: 2px solid #cbd5e1; margin-bottom: 4px; }
+        #dialogue-text { font-size: 0.96rem; color: var(--text-color); margin: 0 0 8px 0; font-weight: 600; line-height: 1.4; }
+        #timer-container { width: 100%; height: 8px; background-color: rgba(0,0,0,0.5); margin-bottom: 8px; border-radius: 4px; display: none; border: 1px solid white; overflow: hidden; }
+        #timer-bar { height: 100%; background-color: #e74c3c; width: 100%; border-radius: 4px; }
+
+        #result-callout {
+            position: absolute;
+            top: 52px;
+            left: -400px;
+            width: 320px;
+            max-width: calc(100% - 32px);
+            background-color: rgba(255, 255, 255, 0.97);
+            border-left: 8px solid #27ae60;
+            padding: 18px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            transition: left 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #result-callout.show { left: 16px; }
+        #callout-title { margin: 0 0 4px 0; font-size: 1.35rem; text-transform: uppercase; }
+        .success-text { color: #16a34a; }
+        .error-text { color: #dc2626; }
+        #callout-subtitle { margin: 0 0 12px 0; font-size: 0.95rem; font-style: italic; color: #475569; }
+        #callout-explanation-box { background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 10px 12px; border-radius: 6px; margin-bottom: 14px; }
+        #callout-explanation-label { font-size: 0.8rem; color: #0284c7; font-weight: bold; text-transform: uppercase; margin-bottom: 4px; display: block; }
+        #callout-text { font-size: 0.9rem; line-height: 1.45; color: #1e293b; text-align: left; margin: 0; }
+
+        /* --- SCHERMATE DI TRANSIZIONE --- */
+        #module-menu-screen, #post-game-screen, #name-screen, #quiz-screen, #certificate-screen, #exit-screen { display: none; }
+
+        /* --- SCHERMATA QUIZ --- */
+        #quiz-screen { background: linear-gradient(135deg, #f1f5f9, #cbd5e1); color: #1e293b; }
+        #quiz-container { background: white; padding: 24px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.18); text-align: center; width: 88%; max-width: 640px; }
+        #quiz-question { font-size: 1.15rem; margin-bottom: 18px; font-weight: bold; }
+        .quiz-btn { background-color: #334155; margin: 8px 0; padding: 12px; font-size: 0.95rem; text-align: center; border-left: none; }
+        .quiz-btn:hover { background-color: #1e293b; transform: scale(1.01); }
+
+        /* --- ANTEPRIMA ATTESTATO --- */
+        #certificate-screen { background: #f1f5f9; color: #1e293b; }
+        #certificate-box {
+            background: white;
+            border: 8px solid #27ae60;
+            border-radius: 10px;
+            padding: 24px;
+            width: 90%;
+            max-width: 650px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            position: relative;
+        }
+        #certificate-box img { width: 80px; margin-bottom: 10px; }
+        #certificate-box h2 { color: #27ae60; font-size: 1.7rem; margin: 0 0 10px 0; text-transform: uppercase; }
+        #certificate-box p { font-size: 0.95rem; margin: 8px 0; color: #475569; }
+        #cert-name-display { font-size: 1.6rem; font-weight: bold; color: #0f172a; border-bottom: 2px solid #cbd5e1; display: inline-block; padding: 4px 28px; margin: 10px 0; }
+        .cert-signature { margin-top: 16px; font-weight: bold; color: #0f172a; }
+        .btn-print-action { background-color: #0284c7; margin-top: 0; }
+        .btn-print-action:hover { background-color: #0369a1; }
+
+        /* --- ADATTAMENTO SMARTPHONE --- */
+        @media (max-width: 640px) {
+            #game-container { border-radius: 0; max-height: 100vh; }
+            h1 { font-size: 1.55rem; }
+            p.intro-text { font-size: 0.86rem; }
+            .logo-img { width: 85px; }
+            .menu-card { width: 140px; padding: 8px; }
+            .menu-card img { height: 85px; }
+            .btn { font-size: 0.85rem; padding: 8px 10px; }
+            .footer-info { font-size: 0.7rem; padding: 0 10px; }
+            #btn-exit-game { top: 14px; bottom: auto; left: 14px; right: auto; }
+        }
+
+        @media print {
+            @page { margin: 0; size: landscape; }
+            body, html { background: white; width: 100%; height: 100%; }
+            body * { visibility: hidden; } 
+            #certificate-box, #certificate-box * { visibility: visible; }
+            #certificate-box {
+                position: fixed; left: 0; top: 0; width: 100%; height: 100%; max-width: none;
+                border: 15px solid #27ae60; border-radius: 0; padding: 50px; box-shadow: none; margin: 0;
+                display: flex; flex-direction: column; justify-content: center; align-items: center;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<audio id="audio-intro" src="intro.mp3" loop preload="auto"></audio>
+<audio id="audio-bg" src="classe.mp3" loop preload="auto"></audio>
+<audio id="audio-quake" src="boato.mp3" preload="auto"></audio>
+<audio id="audio-success" src="successo.mp3" preload="auto"></audio>
+<audio id="audio-error" src="errato.mp3" preload="auto"></audio>
+
+<div id="game-container">
+    
+    <div id="intro-screen" class="full-screen-menu">
+        <button class="mute-toggle-btn" onclick="toggleIntroMusic()">🔇 Attiva Musica</button>
+        <img src="logo.png" alt="Logo OGVL" class="logo-img">
+        <h1>Simulatore Sismico (SIAS)</h1>
+        <p class="intro-text">Un progetto interattivo a cura dell'<strong>Osservatorio Geofisico Valle del Liri (OGVL)</strong>.</p>
+        <p class="intro-text">Mettiti alla prova: impara a riconoscere i segnali di un terremoto e scopri le corrette pratiche di prevenzione. Prendi decisioni rapide in scenari di vita quotidiana e ottieni l'Attestato di Prevenzione Sismica.</p>
+        
+        <button id="btn-start-game" class="btn btn-center" onclick="openModuleMenu()">Entra nella Simulazione</button>
+        <button id="btn-exit-game" class="btn btn-outline-danger" onclick="exitGame()">ESCI</button>
+
+        <div class="footer-info">
+            <strong>Osservatorio Geofisico Valle del Liri (OGVL)</strong><br>
+            Monitoraggio, Divulgazione e Prevenzione • <i>www.osservageoliri.it</i>
+        </div>
+    </div>
+
+    <div id="module-menu-screen" class="full-screen-menu">
+        <button class="mute-toggle-btn" onclick="toggleIntroMusic()">🔇 Attiva Musica</button>
+        <h2 style="margin-bottom: 4px; font-size: 1.8rem;">Scegli lo Scenario</h2>
+        <p style="margin-bottom: 18px; color: #cbd5e1; font-size: 0.95rem;">Seleziona l'ambiente in cui vuoi esercitarti.</p>
+        
+        <div class="menu-cards-container">
+            <div class="menu-card" onclick="startSchoolModule()">
+                <img src="menu_scuola.jpg" alt="Modulo Scuola">
+                <h3>A Scuola</h3>
+            </div>
+            <div class="menu-card locked" onclick="alert('Lo scenario per la Strada è in fase di sviluppo. Torna presto!')">
+                <img src="menu_strada.jpg" alt="Modulo Strada">
+                <h3>Per Strada 🔒</h3>
+            </div>
+            <div class="menu-card locked" onclick="alert('Lo scenario per la Casa è in fase di sviluppo. Torna presto!')">
+                <img src="menu_casa.jpg" alt="Modulo Casa">
+                <h3>A Casa 🔒</h3>
+            </div>
+        </div>
+
+        <button class="btn btn-outline-danger" onclick="goBackToIntro()" style="margin-top: 24px;">Torna Indietro</button>
+    </div>
+
+    <div id="game-screen">
+        <div id="scene-bg"></div>
+        <div id="stats-bar">
+            <div>Vite: <span id="lives">3</span> ❤️</div>
+            <div id="level-indicator">Scenario 1 / 5</div>
+            <div>Punti: <span id="points">0</span> ⭐</div>
+        </div>
+        <div id="ui-layer">
+            <div id="timer-container"><div id="timer-bar"></div></div>
+            <div id="dialogue-box">
+                <p id="dialogue-text"></p>
+                <div id="choices-container" style="display:none;">
+                    <button class="btn" id="btn-opt-A" onclick="makeChoice('A')">Opzione A</button>
+                    <button class="btn" id="btn-opt-B" onclick="makeChoice('B')">Opzione B</button>
+                    <button class="btn" id="btn-opt-C" onclick="makeChoice('C')">Opzione C</button>
+                </div>
+                <button id="action-btn" class="btn btn-center" style="display:none;"></button>
+            </div>
+        </div>
+        <div id="result-callout">
+            <h3 id="callout-title">Risultato</h3>
+            <p id="callout-subtitle"></p>
+            <div id="callout-explanation-box">
+                <span id="callout-explanation-label">Spiegazione Scientifica</span>
+                <p id="callout-text"></p>
+            </div>
+            <button id="callout-btn" class="btn btn-center"></button>
+        </div>
+    </div>
+
+    <div id="post-game-screen" class="full-screen-menu">
+        <img src="logo.png" alt="Logo OGVL" class="logo-img" style="width: 90px;">
+        <h2>Simulazione Completata!</h2>
+        <p class="intro-text">Hai affrontato tutti gli scenari scolastici. Vuoi verificare le tue conoscenze e ottenere l'Attestato Ufficiale OGVL?</p>
+        <button class="btn btn-center" style="background-color: #27ae60; margin-top: 14px;" onclick="goToNameInput()">Fai il Test e Ottieni l'Attestato</button>
+        <button class="btn btn-outline-danger" onclick="exitGame()">Esci dal Simulatore</button>
+    </div>
+
+    <div id="name-screen" class="full-screen-menu">
+        <h2>Personalizza il tuo Attestato</h2>
+        <p style="font-size: 0.95rem;">Inserisci il tuo nome e cognome prima di iniziare il test a risposta multipla.</p>
+        <input type="text" id="player-name-input" placeholder="Es: Mario Rossi" autocomplete="off" style="margin: 16px 0;">
+        <button class="btn btn-center" style="background-color: #f39c12;" onclick="startQuiz()">Inizia il Test</button>
+    </div>
+
+    <div id="quiz-screen" class="full-screen-menu">
+        <h2 style="color: #1e293b; margin-top: 0; margin-bottom: 14px;">Test di Prevenzione</h2>
+        <div id="quiz-container">
+            <p id="quiz-question">Domanda</p>
+            <div id="quiz-answers">
+                <button class="btn quiz-btn" onclick="checkQuiz(1)">Risposta A</button>
+                <button class="btn quiz-btn" onclick="checkQuiz(2)">Risposta B</button>
+                <button class="btn quiz-btn" onclick="checkQuiz(3)">Risposta C</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="certificate-screen" class="full-screen-menu">
+        <div id="certificate-box">
+            <img src="logo.png" alt="Logo OGVL">
+            <h2>Attestato di Prevenzione Sismica</h2>
+            <p>Si certifica che</p>
+            <div id="cert-name-display">Nome Cognome</div>
+            <p>ha completato con successo il Simulatore Interattivo OGVL, dimostrando padronanza e prontezza nell'applicare le procedure di autoprotezione scolastica.</p>
+            <div class="cert-signature">Osservatorio Geofisico Valle del Liri</div>
+        </div>
+        <div style="display: flex; gap: 15px; margin-top: 16px; align-items: center;" class="no-print">
+            <button class="btn btn-center btn-print-action" onclick="window.print()">🖨️ Stampa Attestato</button>
+            <button class="btn btn-outline-danger" style="margin-top:0;" onclick="exitGame()">Esci</button>
+        </div>
+    </div>
+
+    <div id="exit-screen" class="full-screen-menu" style="background: #0f172a;">
+        <h2 style="color: white; margin-bottom: 12px;">Simulatore Chiuso</h2>
+        <p style="color: #cbd5e1; margin-bottom: 20px;">Puoi chiudere questa scheda oppure riavviare la simulazione.</p>
+        <button class="btn btn-center" style="background-color: #27ae60;" onclick="goBackToIntro()">Ricomincia</button>
+    </div>
+
+</div>
+
+<script>
+    let lives = 3;
+    let points = 0;
+    let timerInterval;
+    let timeLeft = 100;
+    let currentLevelIndex = 0;
+    let currentQuiz = 0;
+    let playerName = "Giovane Sismologo";
+
+    const audioIntro = document.getElementById('audio-intro');
+    const audioBg = document.getElementById('audio-bg');
+    const audioQuake = document.getElementById('audio-quake');
+    const audioSuccess = document.getElementById('audio-success');
+    const audioError = document.getElementById('audio-error');
+
+    const levelsData = [
+        {
+            bgStart: "ragazzo_seduto_a_scuola.jpg",
+            bgSuccess: "ragazzo_sotto_il_banchetto.jpg",
+            intro: "Sei nella tua AULA. È una normale mattinata di lezioni, stai prendendo appunti. Improvvisamente senti un boato sordo...",
+            quake: "TERREMOTO! La terra trema forte, i libri cadono. Hai pochi secondi per reagire!",
+            options: {
+                A: { text: "A: Mi butto subito sotto il banco accovacciato.", correct: true, 
+                     title: "Scelta Corretta!", sub: "Ti sei messo al sicuro.", 
+                     exp: "La regola d'oro è 'Drop, Cover, Hold on'. Rannicchiarsi sotto un mobile ti protegge dai calcinacci." },
+                B: { text: "B: Mi alzo di scatto e corro in corridoio.", correct: false, 
+                     title: "Scelta Errata!", sub: "Esposto al pericolo.", 
+                     exp: "Scappare durante la scossa è l'errore più comune! Bisogna aspettare la fine della scossa per evacuare." },
+                C: { text: "C: Vado vicino alla finestra per guardare fuori.", correct: false, 
+                     title: "Scelta Errata!", sub: "Rischio vetri.", 
+                     exp: "Le finestre possono esplodere. Mantieniti lontano da vetrate e specchi." }
+            }
+        },
+        {
+            bgStart: "classe_in_laboratorio.jpg",
+            bgSuccess: "posizione_con_terremoto_in_laboratorio.jpg",
+            intro: "Sei nel LABORATORIO DI CHIMICA. Sul bancone ci sono provette e sostanze pericolose. All'improvviso...",
+            quake: "TERREMOTO! I vetri tremano e le provette rischiano di cadere. Reagisci!",
+            options: {
+                A: { text: "A: Resto in piedi per tenere fermi i contenitori chimici.", correct: false, 
+                     title: "Scelta Errata!", sub: "Rischio di ustioni e tagli.", 
+                     exp: "Mai tentare di salvare gli oggetti. Rischi di essere colpito da sostanze corrosive o vetri rotti." },
+                B: { text: "B: Corro velocemente verso la porta per uscire dal laboratorio.", correct: false, 
+                     title: "Scelta Errata!", sub: "Cadute pericolose.", 
+                     exp: "Correndo rischi di scivolare su sostanze appena rovesciate o essere colpito da oggetti in caduta." },
+                C: { text: "C: Mi allontano dagli armadietti a vetri e mi riparo sotto un tavolo.", correct: true, 
+                     title: "Scelta Corretta!", sub: "Riparato dai rischi chimici.", 
+                     exp: "Nel laboratorio il rischio si moltiplica. Ripararsi sotto un banco robusto protegge da schegge e sversamenti." }
+            }
+        },
+        {
+            bgStart: "ragazzo_sta_in_corridoio.jpg",
+            bgSuccess: "bambino_accovacciato_in_corridoio.jpg",
+            intro: "Sei uscito un attimo in CORRIDOIO. L'ambiente è vuoto, non ci sono banchi. All'improvviso...",
+            quake: "TERREMOTO! Il pavimento sussulta, l'intonaco cade. Non hai un tavolo per ripararti!",
+            options: {
+                A: { text: "A: Mi accovaccio vicino a un muro portante interno, proteggendo la testa.", correct: true, 
+                     title: "Scelta Corretta!", sub: "Posizione di sicurezza passiva.", 
+                     exp: "In assenza di ripari, i muri portanti o gli angoli interni sono le zone più resistenti di un edificio." },
+                B: { text: "B: Corro verso le scale per scendere e uscire.", correct: false, 
+                     title: "Scelta Errata!", sub: "Struttura fragile.", 
+                     exp: "Le scale sono la parte strutturalmente più debole di un edificio. Scendere le scale durante una scossa è letale." },
+                C: { text: "C: Cerco di rientrare di corsa nella mia classe.", correct: false, 
+                     title: "Scelta Errata!", sub: "Movimento rischioso.", 
+                     exp: "Muoversi durante una forte scossa ti fa perdere l'equilibrio e ti espone al crollo di controsoffitti o luci." }
+            }
+        },
+        {
+            bgStart: "in_palestra.jpg",
+            bgSuccess: "terremoto_in_palestra.jpg",
+            intro: "Ora di educazione fisica. Stai facendo esercizi al centro della PALESTRA...",
+            quake: "TERREMOTO! I canestri e le grandi vetrate oscillano pericolosamente!",
+            options: {
+                A: { text: "A: Corro verso gli spogliatoi per cambiarmi e scappare.", correct: false, 
+                     title: "Scelta Errata!", sub: "Bloccato negli spogliatoi.", 
+                     exp: "In palestra bisogna restare negli spazi ampi. Gli spogliatoi hanno muri e armadietti che possono crollare." },
+                B: { text: "B: Mi riparo sotto il tabellone da basket.", correct: false, 
+                     title: "Scelta Errata!", sub: "Pericolo di crollo attrezzature.", 
+                     exp: "Canestri, spalliere e luci sospese sono oggetti pesanti che rischiano di cadere proprio su di te." },
+                C: { text: "C: Mi siedo al centro del campo, lontano da vetrate e attrezzi, e mi copro la testa.", correct: true, 
+                     title: "Scelta Corretta!", sub: "Spazio libero dai pericoli.", 
+                     exp: "La palestra è un ambiente a grande luce. Il centro del campo è la zona più sicura se lontano dalle vetrate." }
+            }
+        },
+        {
+            bgStart: "evacuazione_classe.jpg", 
+            bgSuccess: "punto_di_raccolta.jpg",
+            intro: "La scossa è finita. Viene diramato l'ordine di EVACUAZIONE. Ti accorgi di aver lasciato il telefono e lo zaino...",
+            quake: "EMERGENZA: Devi evacuare l'edificio in modo sicuro. Scegli rapidamente il tuo comportamento!",
+            options: {
+                A: { text: "A: Torno indietro un attimo a recuperare il mio smartphone.", correct: false, 
+                     title: "Errore Fatale!", sub: "Rischio scosse di assestamento.", 
+                     exp: "Mai rientrare in un edificio appena evacuato! Le scosse successive possono far crollare la struttura danneggiata." },
+                B: { text: "B: Mi stacco dalla classe per cercare mio fratello in un'altra sezione.", correct: false, 
+                     title: "Scelta Errata!", sub: "Hai generato confusione.", 
+                     exp: "Allontanarsi fa saltare l'appello e i soccorritori rischieranno la vita per cercarti credendoti disperso." },
+                C: { text: "C: Lascio tutto e seguo la fila con calma verso il Punto di Raccolta.", correct: true, 
+                     title: "Ottima Disciplina!", sub: "Evacuazione sicura.", 
+                     exp: "L'ordine e la calma salvano la vita. Arrivare rapidamente al Punto di Raccolta permette di fare subito l'appello." }
+            }
+        }
+    ];
+
+    document.body.addEventListener('click', function unlockAudio() {
+        if(audioIntro.paused && document.getElementById('intro-screen').style.display !== 'none') {
+            audioIntro.play().catch(() => {});
+            let muteBtns = document.querySelectorAll('.mute-toggle-btn');
+            muteBtns.forEach(btn => btn.innerHTML = "🔊 Disattiva Musica");
+        }
+        document.body.removeEventListener('click', unlockAudio);
+    }, { once: true });
+
+    function toggleIntroMusic() {
+        let muteBtns = document.querySelectorAll('.mute-toggle-btn');
+        if (audioIntro.paused) {
+            audioIntro.play().catch(() => {}); 
+            muteBtns.forEach(btn => btn.innerHTML = "🔊 Disattiva Musica");
+        } else {
+            audioIntro.pause(); 
+            muteBtns.forEach(btn => btn.innerHTML = "🔇 Attiva Musica");
+        }
+    }
+
+    function hideAllScreens() {
+        document.getElementById('intro-screen').style.display = 'none';
+        document.getElementById('module-menu-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('post-game-screen').style.display = 'none';
+        document.getElementById('name-screen').style.display = 'none';
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('certificate-screen').style.display = 'none';
+        document.getElementById('exit-screen').style.display = 'none';
+    }
+
+    function exitGame() {
+        hideAllScreens();
+        audioIntro.pause(); audioBg.pause();
+        document.getElementById('exit-screen').style.display = 'flex';
+    }
+
+    function openModuleMenu() {
+        hideAllScreens();
+        document.getElementById('module-menu-screen').style.display = 'flex';
+    }
+
+    function goBackToIntro() {
+        hideAllScreens();
+        document.getElementById('intro-screen').style.display = 'flex';
+    }
+
+    function startSchoolModule() {
+        audioIntro.pause(); 
+        hideAllScreens();
+        document.getElementById('game-screen').style.display = 'block';
+        currentLevelIndex = 0;
+        points = 0;
+        lives = 3;
+        loadLevel(currentLevelIndex);
+    }
+
+    function loadLevel(index) {
+        let level = levelsData[index];
+        updateStats();
+        document.getElementById('level-indicator').innerText = "Scenario " + (index + 1) + " / 5";
+        document.getElementById('scene-bg').style.backgroundImage = "url('" + level.bgStart + "')";
+        document.getElementById('result-callout').classList.remove('show');
+        
+        document.getElementById('ui-layer').style.display = 'block';
+        document.getElementById('choices-container').style.display = 'none';
+        document.getElementById('timer-container').style.display = 'none';
+        
+        document.getElementById('dialogue-text').innerText = level.intro;
+        
+        document.getElementById('btn-opt-A').innerText = level.options.A.text;
+        document.getElementById('btn-opt-B').innerText = level.options.B.text;
+        document.getElementById('btn-opt-C').innerText = level.options.C.text;
+
+        let btn = document.getElementById('action-btn');
+        btn.innerText = "Avanti";
+        btn.style.display = 'inline-block';
+        btn.onclick = startEarthquake;
+
+        audioBg.volume = 0.5;
+        audioBg.play().catch(() => {});
+    }
+
+    function startEarthquake() {
+        let level = levelsData[currentLevelIndex];
+        document.getElementById('action-btn').style.display = 'none';
+        document.getElementById('dialogue-text').innerText = level.quake;
+        
+        audioBg.pause();
+        document.getElementById('scene-bg').classList.add('shake');
+        audioQuake.play().catch(() => {});
+        
+        document.getElementById('choices-container').style.display = 'block';
+        document.getElementById('timer-container').style.display = 'block';
+        
+        timeLeft = 100;
+        document.getElementById('timer-bar').style.width = '100%';
+        timerInterval = setInterval(() => {
+            timeLeft -= 1;
+            document.getElementById('timer-bar').style.width = timeLeft + '%';
+            if(timeLeft <= 0) {
+                clearInterval(timerInterval);
+                makeChoice('TIMEOUT');
+            }
+        }, 80);
+    }
+
+    function makeChoice(choice) {
+        clearInterval(timerInterval);
+        document.getElementById('scene-bg').classList.remove('shake');
+        audioQuake.pause(); audioQuake.currentTime = 0;
+        document.getElementById('ui-layer').style.display = 'none';
+        
+        let level = levelsData[currentLevelIndex];
+        let selectedOption;
+        let isSuccess = false;
+
+        if (choice === 'TIMEOUT') {
+            selectedOption = {
+                correct: false, title: "Tempo Scaduto!", sub: "Bloccato dal panico.",
+                exp: "La prontezza è vitale. I primi secondi servono per cercare riparo senza esitare."
+            };
+        } else {
+            selectedOption = level.options[choice];
+        }
+
+        if(selectedOption.correct) {
+            audioSuccess.play().catch(() => {}); isSuccess = true; points += 100;
+            document.getElementById('scene-bg').style.backgroundImage = "url('" + level.bgSuccess + "')";
+        } else {
+            audioError.play().catch(() => {}); isSuccess = false; lives -= 1;
+        }
+
+        updateStats();
+
+        let callout = document.getElementById('result-callout');
+        document.getElementById('callout-title').innerText = selectedOption.title;
+        document.getElementById('callout-title').className = isSuccess ? 'success-text' : 'error-text';
+        callout.style.borderLeftColor = isSuccess ? '#27ae60' : '#e74c3c';
+        document.getElementById('callout-subtitle').innerText = selectedOption.sub;
+        document.getElementById('callout-text').innerText = selectedOption.exp;
+
+        let calloutBtn = document.getElementById('callout-btn');
+        if(isSuccess) {
+            if(currentLevelIndex < levelsData.length - 1) {
+                calloutBtn.innerText = "Prossimo Scenario";
+                calloutBtn.style.backgroundColor = "#2980b9"; 
+                calloutBtn.onclick = () => { currentLevelIndex++; loadLevel(currentLevelIndex); }; 
+            } else {
+                calloutBtn.innerText = "Completa Simulazione";
+                calloutBtn.style.backgroundColor = "#f39c12"; 
+                calloutBtn.onclick = showPostGame; 
+            }
+        } else {
+            if (lives <= 0) {
+                calloutBtn.innerText = "Vite esaurite! Ricomincia dall'inizio";
+                calloutBtn.style.backgroundColor = "#8b0000"; 
+                calloutBtn.onclick = () => { startSchoolModule(); }; 
+            } else {
+                calloutBtn.innerText = "Riprova lo scenario (" + lives + " vite)";
+                calloutBtn.style.backgroundColor = "#e74c3c"; 
+                calloutBtn.onclick = () => { loadLevel(currentLevelIndex); }; 
+            }
+        }
+
+        setTimeout(() => { callout.classList.add('show'); }, 1200);
+    }
+
+    function updateStats() {
+        document.getElementById('lives').innerText = lives;
+        document.getElementById('points').innerText = points;
+    }
+
+    function showPostGame() {
+        hideAllScreens();
+        document.getElementById('post-game-screen').style.display = 'flex';
+        audioIntro.currentTime = 0; audioIntro.play().catch(() => {});
+    }
+
+    function goToNameInput() {
+        hideAllScreens();
+        document.getElementById('name-screen').style.display = 'flex';
+        document.getElementById('player-name-input').focus();
+    }
+
+    function startQuiz() {
+        let inputName = document.getElementById('player-name-input').value.trim();
+        if(inputName !== "") { playerName = inputName; }
+        audioIntro.pause(); 
+        hideAllScreens();
+        document.getElementById('quiz-screen').style.display = 'flex';
+        currentQuiz = 0;
+        loadQuestion(currentQuiz);
+    }
+
+    const quizQuestions = [
+        {
+            q: "Domanda 1: Qual è l'errore più pericoloso durante un terremoto?",
+            a1: "Nascondersi sotto il tavolo",
+            a2: "Scappare immediatamente per le scale",
+            a3: "Allontanarsi dalle finestre",
+            correctIndex: 2
+        },
+        {
+            q: "Domanda 2: Cosa significa la regola 'Drop, Cover, Hold on'?",
+            a1: "Abbassati, Riparati, Tieniti forte",
+            a2: "Corri, Copriti, Grida",
+            a3: "Guarda, Ascolta, Scappa",
+            correctIndex: 1
+        },
+        {
+            q: "Domanda 3: Se ti trovi in un corridoio senza banchi, cosa fai?",
+            a1: "Cerchi la finestra più vicina",
+            a2: "Corri nella tua aula",
+            a3: "Ti accovacci vicino a un muro portante",
+            correctIndex: 3
+        },
+        {
+            q: "Domanda 4: Al Punto di Raccolta, perché non devi tornare in classe a prendere lo zaino?",
+            a1: "Perché il professore si arrabbia",
+            a2: "Per il grave rischio di crollo da scosse di assestamento",
+            a3: "Perché lo zaino si è sicuramente rovinato",
+            correctIndex: 2
+        },
+        {
+            q: "Domanda 5: Nel laboratorio di scienze, qual è il pericolo principale oltre ai calcinacci?",
+            a1: "Che si spenga la luce",
+            a2: "I computer che si rompono",
+            a3: "Lo sversamento di sostanze chimiche e vetri rotti",
+            correctIndex: 3
+        }
+    ];
+
+    function checkQuiz(selectedIndex) {
+        let isCorrect = (selectedIndex === quizQuestions[currentQuiz].correctIndex);
+        
+        if(isCorrect) {
+            audioSuccess.currentTime = 0; audioSuccess.play().catch(() => {});
+            currentQuiz++;
+            if(currentQuiz >= quizQuestions.length) {
+                setTimeout(showCertificate, 1000); 
+            } else {
+                loadQuestion(currentQuiz);
+            }
+        } else {
+            audioError.currentTime = 0; audioError.play().catch(() => {});
+            alert("Sbagliato! Pensaci bene e riprova la risposta corretta.");
+        }
+    }
+
+    function loadQuestion(index) {
+        document.getElementById('quiz-question').innerText = quizQuestions[index].q;
+        let btns = document.getElementById('quiz-answers').getElementsByTagName('button');
+        btns[0].innerText = quizQuestions[index].a1;
+        btns[1].innerText = quizQuestions[index].a2;
+        btns[2].innerText = quizQuestions[index].a3;
+    }
+
+    function showCertificate() {
+        hideAllScreens();
+        document.getElementById('cert-name-display').innerText = playerName;
+        document.getElementById('certificate-screen').style.display = 'flex';
+        audioIntro.currentTime = 0; audioIntro.play().catch(() => {});
+    }
+</script>
+
+</body>
+</html>
