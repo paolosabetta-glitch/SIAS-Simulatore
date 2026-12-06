@@ -1083,10 +1083,10 @@
             isSuccess = true;
             points += 100;
             document.getElementById('scene-bg').style.backgroundImage = "url('" + level.bgSuccess + "')";
+            audioSuccess.currentTime = 0;
+            audioSuccess.play().catch(() => {});
             if (level.audioSuccessCustom) {
                 playCustomSfx(level.audioSuccessCustom);
-            } else {
-                audioSuccess.play().catch(() => {});
             }
         } else {
             audioError.play().catch(() => {});
