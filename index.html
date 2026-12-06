@@ -182,6 +182,16 @@
         .menu-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.5); border-color: #27ae60; }
         .menu-card img { width: 100%; height: 115px; object-fit: cover; border-radius: 5px; margin-bottom: 8px; background-color: #bdc3c7; }
         .menu-card h3 { margin: 0; font-size: 1.1rem; }
+        .menu-card .badge-active {
+            display: inline-block;
+            margin-top: 6px;
+            background: #e8f5e9;
+            color: #1b5e20;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
         
         .menu-card.locked { opacity: 0.6; filter: grayscale(80%); cursor: not-allowed; }
         .menu-card.locked:hover { transform: none; box-shadow: none; border-color: transparent; }
@@ -347,13 +357,15 @@
         <p style="margin-bottom: 18px; color: #cbd5e1; font-size: 0.95rem;">Seleziona l'ambiente in cui vuoi esercitarti.</p>
         
         <div class="menu-cards-container">
-            <div class="menu-card" onclick="startSchoolModule()">
+            <div class="menu-card" onclick="startModule('scuola')">
                 <img src="menu_scuola.jpg" alt="Modulo Scuola">
                 <h3>A Scuola</h3>
+                <span class="badge-active">✅ Attivo</span>
             </div>
-            <div class="menu-card locked" onclick="alert('Lo scenario per la Strada è in fase di sviluppo. Torna presto!')">
+            <div class="menu-card" onclick="startModule('strada')">
                 <img src="menu_strada.jpg" alt="Modulo Strada">
-                <h3>Per Strada 🔒</h3>
+                <h3>Per Strada</h3>
+                <span class="badge-active">✅ Attivo</span>
             </div>
             <div class="menu-card locked" onclick="alert('Lo scenario per la Casa è in fase di sviluppo. Torna presto!')">
                 <img src="menu_casa.jpg" alt="Modulo Casa">
@@ -397,9 +409,9 @@
     <div id="post-game-screen" class="full-screen-menu">
         <img src="logo.png" alt="Logo OGVL" class="logo-img" style="width: 90px;">
         <h2>Simulazione Completata!</h2>
-        <p class="intro-text">Hai affrontato tutti gli scenari scolastici. Vuoi verificare le tue conoscenze e ottenere l'Attestato Ufficiale OGVL?</p>
+        <p id="post-game-text" class="intro-text">Hai affrontato tutti gli scenari. Vuoi verificare le tue conoscenze e ottenere l'Attestato Ufficiale OGVL?</p>
         <button class="btn btn-center" style="background-color: #27ae60; margin-top: 14px;" onclick="goToNameInput()">Fai il Test e Ottieni l'Attestato</button>
-        <button class="btn btn-outline-danger" onclick="exitGame()">Esci dal Simulatore</button>
+        <button class="btn btn-outline-danger" onclick="openModuleMenu()">Scegli un altro Scenario</button>
     </div>
 
     <div id="name-screen" class="full-screen-menu">
@@ -427,11 +439,12 @@
             <h2>Attestato di Prevenzione Sismica</h2>
             <p>Si certifica che</p>
             <div id="cert-name-display">Nome Cognome</div>
-            <p>ha completato con successo il Simulatore Interattivo OGVL, dimostrando padronanza e prontezza nell'applicare le procedure di autoprotezione scolastica.</p>
+            <p id="cert-desc-display">ha completato con successo il Simulatore Interattivo OGVL, dimostrando padronanza e prontezza nell'applicare le procedure di autoprotezione scolastica.</p>
             <div class="cert-signature">Osservatorio Geofisico Valle del Liri</div>
         </div>
         <div style="display: flex; gap: 15px; margin-top: 16px; align-items: center;" class="no-print">
             <button class="btn btn-center btn-print-action" onclick="window.print()">🖨️ Stampa Attestato</button>
+            <button class="btn btn-center" style="background-color: #27ae60;" onclick="openModuleMenu()">Altri Scenari</button>
             <button class="btn btn-outline-danger" style="margin-top:0;" onclick="exitGame()">Esci</button>
         </div>
     </div>
@@ -449,6 +462,7 @@
     let points = 0;
     let timerInterval;
     let timeLeft = 100;
+    let currentModuleKey = 'scuola';
     let currentLevelIndex = 0;
     let currentQuiz = 0;
     let playerName = "Giovane Sismologo";
@@ -459,93 +473,264 @@
     const audioSuccess = document.getElementById('audio-success');
     const audioError = document.getElementById('audio-error');
 
-    const levelsData = [
-        {
-            bgStart: "ragazzo_seduto_a_scuola.jpg",
-            bgSuccess: "ragazzo_sotto_il_banchetto.jpg",
-            intro: "Sei nella tua AULA. È una normale mattinata di lezioni, stai prendendo appunti. Improvvisamente senti un boato sordo...",
-            quake: "TERREMOTO! La terra trema forte, i libri cadono. Hai pochi secondi per reagire!",
-            options: {
-                A: { text: "A: Mi butto subito sotto il banco accovacciato.", correct: true, 
-                     title: "Scelta Corretta!", sub: "Ti sei messo al sicuro.", 
-                     exp: "La regola d'oro è 'Drop, Cover, Hold on'. Rannicchiarsi sotto un mobile ti protegge dai calcinacci." },
-                B: { text: "B: Mi alzo di scatto e corro in corridoio.", correct: false, 
-                     title: "Scelta Errata!", sub: "Esposto al pericolo.", 
-                     exp: "Scappare durante la scossa è l'errore più comune! Bisogna aspettare la fine della scossa per evacuare." },
-                C: { text: "C: Vado vicino alla finestra per guardare fuori.", correct: false, 
-                     title: "Scelta Errata!", sub: "Rischio vetri.", 
-                     exp: "Le finestre possono esplodere. Mantieniti lontano da vetrate e specchi." }
-            }
+    const modulesConfig = {
+        scuola: {
+            postGameMsg: "Hai affrontato tutti gli scenari scolastici. Vuoi verificare le tue conoscenze e ottenere l'Attestato Ufficiale OGVL?",
+            certDesc: "ha completato con successo il Modulo 1 (A Scuola) del Simulatore Interattivo OGVL, dimostrando padronanza e prontezza nell'applicare le procedure di autoprotezione scolastica.",
+            levels: [
+                {
+                    bgStart: "ragazzo_seduto_a_scuola.jpg",
+                    bgSuccess: "ragazzo_sotto_il_banchetto.jpg",
+                    intro: "Sei nella tua AULA. È una normale mattinata di lezioni, stai prendendo appunti. Improvvisamente senti un boato sordo...",
+                    quake: "TERREMOTO! La terra trema forte, i libri cadono. Hai pochi secondi per reagire!",
+                    options: {
+                        A: { text: "A: Mi butto subito sotto il banco accovacciato.", correct: true, 
+                             title: "Scelta Corretta!", sub: "Ti sei messo al sicuro.", 
+                             exp: "La regola d'oro è 'Drop, Cover, Hold on'. Rannicchiarsi sotto un mobile ti protegge dai calcinacci." },
+                        B: { text: "B: Mi alzo di scatto e corro in corridoio.", correct: false, 
+                             title: "Scelta Errata!", sub: "Esposto al pericolo.", 
+                             exp: "Scappare durante la scossa è l'errore più comune! Bisogna aspettare la fine della scossa per evacuare." },
+                        C: { text: "C: Vado vicino alla finestra per guardare fuori.", correct: false, 
+                             title: "Scelta Errata!", sub: "Rischio vetri.", 
+                             exp: "Le finestre possono esplodere. Mantieniti lontano da vetrate e specchi." }
+                    }
+                },
+                {
+                    bgStart: "classe_in_laboratorio.jpg",
+                    bgSuccess: "posizione_con_terremoto_in_laboratorio.jpg",
+                    intro: "Sei nel LABORATORIO DI CHIMICA. Sul bancone ci sono provette e sostanze pericolose. All'improvviso...",
+                    quake: "TERREMOTO! I vetri tremano e le provette rischiano di cadere. Reagisci!",
+                    options: {
+                        A: { text: "A: Resto in piedi per tenere fermi i contenitori chimici.", correct: false, 
+                             title: "Scelta Errata!", sub: "Rischio di ustioni e tagli.", 
+                             exp: "Mai tentare di salvare gli oggetti. Rischi di essere colpito da sostanze corrosive o vetri rotti." },
+                        B: { text: "B: Corro velocemente verso la porta per uscire dal laboratorio.", correct: false, 
+                             title: "Scelta Errata!", sub: "Cadute pericolose.", 
+                             exp: "Correndo rischi di scivolare su sostanze appena rovesciate o essere colpito da oggetti in caduta." },
+                        C: { text: "C: Mi allontano dagli armadietti a vetri e mi riparo sotto un tavolo.", correct: true, 
+                             title: "Scelta Corretta!", sub: "Riparato dai rischi chimici.", 
+                             exp: "Nel laboratorio il rischio si moltiplica. Ripararsi sotto un banco robusto protegge da schegge e sversamenti." }
+                    }
+                },
+                {
+                    bgStart: "ragazzo_sta_in_corridoio.jpg",
+                    bgSuccess: "bambino_accovacciato_in_corridoio.jpg",
+                    intro: "Sei uscito un attimo in CORRIDOIO. L'ambiente è vuoto, non ci sono banchi. All'improvviso...",
+                    quake: "TERREMOTO! Il pavimento sussulta, l'intonaco cade. Non hai un tavolo per ripararti!",
+                    options: {
+                        A: { text: "A: Mi accovaccio vicino a un muro portante interno, proteggendo la testa.", correct: true, 
+                             title: "Scelta Corretta!", sub: "Posizione di sicurezza passiva.", 
+                             exp: "In assenza di ripari, i muri portanti o gli angoli interni sono le zone più resistenti di un edificio." },
+                        B: { text: "B: Corro verso le scale per scendere e uscire.", correct: false, 
+                             title: "Scelta Errata!", sub: "Struttura fragile.", 
+                             exp: "Le scale sono la parte strutturalmente più debole di un edificio. Scendere le scale durante una scossa è letale." },
+                        C: { text: "C: Cerco di rientrare di corsa nella mia classe.", correct: false, 
+                             title: "Scelta Errata!", sub: "Movimento rischioso.", 
+                             exp: "Muoversi durante una forte scossa ti fa perdere l'equilibrio e ti espone al crollo di controsoffitti o luci." }
+                    }
+                },
+                {
+                    bgStart: "in_palestra.jpg",
+                    bgSuccess: "terremoto_in_palestra.jpg",
+                    intro: "Ora di educazione fisica. Stai facendo esercizi al centro della PALESTRA...",
+                    quake: "TERREMOTO! I canestri e le grandi vetrate oscillano pericolosamente!",
+                    options: {
+                        A: { text: "A: Corro verso gli spogliatoi per cambiarmi e scappare.", correct: false, 
+                             title: "Scelta Errata!", sub: "Bloccato negli spogliatoi.", 
+                             exp: "In palestra bisogna restare negli spazi ampi. Gli spogliatoi hanno muri e armadietti che possono crollare." },
+                        B: { text: "B: Mi riparo sotto il tabellone da basket.", correct: false, 
+                             title: "Scelta Errata!", sub: "Pericolo di crollo attrezzature.", 
+                             exp: "Canestri, spalliere e luci sospese sono oggetti pesanti che rischiano di cadere proprio su di te." },
+                        C: { text: "C: Mi siedo al centro del campo, lontano da vetrate e attrezzi, e mi copro la testa.", correct: true, 
+                             title: "Scelta Corretta!", sub: "Spazio libero dai pericoli.", 
+                             exp: "La palestra è un ambiente a grande luce. Il centro del campo è la zona più sicura se lontano dalle vetrate." }
+                    }
+                },
+                {
+                    bgStart: "evacuazione_classe.jpg", 
+                    bgSuccess: "punto_di_raccolta.jpg",
+                    intro: "La scossa è finita. Viene diramato l'ordine di EVACUAZIONE. Ti accorgi di aver lasciato il telefono e lo zaino...",
+                    quake: "EMERGENZA: Devi evacuare l'edificio in modo sicuro. Scegli rapidamente il tuo comportamento!",
+                    options: {
+                        A: { text: "A: Torno indietro un attimo a recuperare il mio smartphone.", correct: false, 
+                             title: "Errore Fatale!", sub: "Rischio scosse di assestamento.", 
+                             exp: "Mai rientrare in un edificio appena evacuato! Le scosse successive possono far crollare la struttura danneggiata." },
+                        B: { text: "B: Mi stacco dalla classe per cercare mio fratello in un'altra sezione.", correct: false, 
+                             title: "Scelta Errata!", sub: "Hai generato confusione.", 
+                             exp: "Allontanarsi fa saltare l'appello e i soccorritori rischieranno la vita per cercarti credendoti disperso." },
+                        C: { text: "C: Lascio tutto e seguo la fila con calma verso il Punto di Raccolta.", correct: true, 
+                             title: "Ottima Disciplina!", sub: "Evacuazione sicura.", 
+                             exp: "L'ordine e la calma salvano la vita. Arrivare rapidamente al Punto di Raccolta permette di fare subito l'appello." }
+                    }
+                }
+            ],
+            quiz: [
+                {
+                    q: "Domanda 1: Qual è l'errore più pericoloso durante un terremoto a scuola?",
+                    a1: "Nascondersi sotto il banco",
+                    a2: "Scappare immediatamente per le scale",
+                    a3: "Allontanarsi dalle finestre",
+                    correctIndex: 2
+                },
+                {
+                    q: "Domanda 2: Cosa significa la regola 'Drop, Cover, Hold on'?",
+                    a1: "Abbassati, Riparati, Tieniti forte",
+                    a2: "Corri, Copriti, Grida",
+                    a3: "Guarda, Ascolta, Scappa",
+                    correctIndex: 1
+                },
+                {
+                    q: "Domanda 3: Se ti trovi in un corridoio senza banchi, cosa fai?",
+                    a1: "Cerchi la finestra più vicina",
+                    a2: "Corri nella tua aula",
+                    a3: "Ti accovacci vicino a un muro portante",
+                    correctIndex: 3
+                },
+                {
+                    q: "Domanda 4: Al Punto di Raccolta, perché non devi tornare in classe a prendere lo zaino?",
+                    a1: "Perché il professore si arrabbia",
+                    a2: "Per il grave rischio di crollo da scosse di assestamento",
+                    a3: "Perché lo zaino si è sicuramente rovinato",
+                    correctIndex: 2
+                },
+                {
+                    q: "Domanda 5: Nel laboratorio di scienze, qual è il pericolo principale oltre ai calcinacci?",
+                    a1: "Che si spenga la luce",
+                    a2: "I computer che si rompono",
+                    a3: "Lo sversamento di sostanze chimiche e vetri rotti",
+                    correctIndex: 3
+                }
+            ]
         },
-        {
-            bgStart: "classe_in_laboratorio.jpg",
-            bgSuccess: "posizione_con_terremoto_in_laboratorio.jpg",
-            intro: "Sei nel LABORATORIO DI CHIMICA. Sul bancone ci sono provette e sostanze pericolose. All'improvviso...",
-            quake: "TERREMOTO! I vetri tremano e le provette rischiano di cadere. Reagisci!",
-            options: {
-                A: { text: "A: Resto in piedi per tenere fermi i contenitori chimici.", correct: false, 
-                     title: "Scelta Errata!", sub: "Rischio di ustioni e tagli.", 
-                     exp: "Mai tentare di salvare gli oggetti. Rischi di essere colpito da sostanze corrosive o vetri rotti." },
-                B: { text: "B: Corro velocemente verso la porta per uscire dal laboratorio.", correct: false, 
-                     title: "Scelta Errata!", sub: "Cadute pericolose.", 
-                     exp: "Correndo rischi di scivolare su sostanze appena rovesciate o essere colpito da oggetti in caduta." },
-                C: { text: "C: Mi allontano dagli armadietti a vetri e mi riparo sotto un tavolo.", correct: true, 
-                     title: "Scelta Corretta!", sub: "Riparato dai rischi chimici.", 
-                     exp: "Nel laboratorio il rischio si moltiplica. Ripararsi sotto un banco robusto protegge da schegge e sversamenti." }
-            }
-        },
-        {
-            bgStart: "ragazzo_sta_in_corridoio.jpg",
-            bgSuccess: "bambino_accovacciato_in_corridoio.jpg",
-            intro: "Sei uscito un attimo in CORRIDOIO. L'ambiente è vuoto, non ci sono banchi. All'improvviso...",
-            quake: "TERREMOTO! Il pavimento sussulta, l'intonaco cade. Non hai un tavolo per ripararti!",
-            options: {
-                A: { text: "A: Mi accovaccio vicino a un muro portante interno, proteggendo la testa.", correct: true, 
-                     title: "Scelta Corretta!", sub: "Posizione di sicurezza passiva.", 
-                     exp: "In assenza di ripari, i muri portanti o gli angoli interni sono le zone più resistenti di un edificio." },
-                B: { text: "B: Corro verso le scale per scendere e uscire.", correct: false, 
-                     title: "Scelta Errata!", sub: "Struttura fragile.", 
-                     exp: "Le scale sono la parte strutturalmente più debole di un edificio. Scendere le scale durante una scossa è letale." },
-                C: { text: "C: Cerco di rientrare di corsa nella mia classe.", correct: false, 
-                     title: "Scelta Errata!", sub: "Movimento rischioso.", 
-                     exp: "Muoversi durante una forte scossa ti fa perdere l'equilibrio e ti espone al crollo di controsoffitti o luci." }
-            }
-        },
-        {
-            bgStart: "in_palestra.jpg",
-            bgSuccess: "terremoto_in_palestra.jpg",
-            intro: "Ora di educazione fisica. Stai facendo esercizi al centro della PALESTRA...",
-            quake: "TERREMOTO! I canestri e le grandi vetrate oscillano pericolosamente!",
-            options: {
-                A: { text: "A: Corro verso gli spogliatoi per cambiarmi e scappare.", correct: false, 
-                     title: "Scelta Errata!", sub: "Bloccato negli spogliatoi.", 
-                     exp: "In palestra bisogna restare negli spazi ampi. Gli spogliatoi hanno muri e armadietti che possono crollare." },
-                B: { text: "B: Mi riparo sotto il tabellone da basket.", correct: false, 
-                     title: "Scelta Errata!", sub: "Pericolo di crollo attrezzature.", 
-                     exp: "Canestri, spalliere e luci sospese sono oggetti pesanti che rischiano di cadere proprio su di te." },
-                C: { text: "C: Mi siedo al centro del campo, lontano da vetrate e attrezzi, e mi copro la testa.", correct: true, 
-                     title: "Scelta Corretta!", sub: "Spazio libero dai pericoli.", 
-                     exp: "La palestra è un ambiente a grande luce. Il centro del campo è la zona più sicura se lontano dalle vetrate." }
-            }
-        },
-        {
-            bgStart: "evacuazione_classe.jpg", 
-            bgSuccess: "punto_di_raccolta.jpg",
-            intro: "La scossa è finita. Viene diramato l'ordine di EVACUAZIONE. Ti accorgi di aver lasciato il telefono e lo zaino...",
-            quake: "EMERGENZA: Devi evacuare l'edificio in modo sicuro. Scegli rapidamente il tuo comportamento!",
-            options: {
-                A: { text: "A: Torno indietro un attimo a recuperare il mio smartphone.", correct: false, 
-                     title: "Errore Fatale!", sub: "Rischio scosse di assestamento.", 
-                     exp: "Mai rientrare in un edificio appena evacuato! Le scosse successive possono far crollare la struttura danneggiata." },
-                B: { text: "B: Mi stacco dalla classe per cercare mio fratello in un'altra sezione.", correct: false, 
-                     title: "Scelta Errata!", sub: "Hai generato confusione.", 
-                     exp: "Allontanarsi fa saltare l'appello e i soccorritori rischieranno la vita per cercarti credendoti disperso." },
-                C: { text: "C: Lascio tutto e seguo la fila con calma verso il Punto di Raccolta.", correct: true, 
-                     title: "Ottima Disciplina!", sub: "Evacuazione sicura.", 
-                     exp: "L'ordine e la calma salvano la vita. Arrivare rapidamente al Punto di Raccolta permette di fare subito l'appello." }
-            }
+        strada: {
+            postGameMsg: "Hai affrontato tutti gli scenari stradali e negli spazi aperti. Vuoi verificare le tue conoscenze e ottenere l'Attestato Ufficiale OGVL?",
+            certDesc: "ha completato con successo il Modulo 2 (Per Strada) del Simulatore Interattivo OGVL, dimostrando padronanza e prontezza nell'applicare le procedure di autoprotezione negli spazi aperti e urbani.",
+            levels: [
+                {
+                    bgStart: "strada_1_inizio.jpg",
+                    bgSuccess: "strada_1_sicuro.jpg",
+                    intro: "Stai passeggiando con papà e mamma in una VIA DEL CENTRO STORICO, circondata da palazzi con balconi e cornicioni. Improvvisamente...",
+                    quake: "TERREMOTO! Calcinacci e tegole iniziano a staccarsi dai cornicioni! Cosa fate subito?",
+                    options: {
+                        A: { text: "A: Ci rifugiamo subito sotto il portone o il balcone del palazzo più vicino.", correct: false,
+                             title: "Scelta Errata!", sub: "Rischio crollo cornicioni e balconi.",
+                             exp: "Balconi, grondaie, tegole e cornicioni sono i primi elementi che cedono verso l'esterno durante una scossa." },
+                        B: { text: "B: Ci allontaniamo dalle facciate verso il centro dello spazio aperto, proteggendo la testa.", correct: true,
+                             title: "Scelta Corretta!", sub: "Al sicuro dalla caduta di detriti.",
+                             exp: "Allontanarsi dai muri perimetrali degli edifici e riparare il capo riduce drasticamente il rischio di essere colpiti." },
+                        C: { text: "C: Corriamo a perdifiato tra la folla urlando.", correct: false,
+                             title: "Scelta Errata!", sub: "Panico pericoloso.",
+                             exp: "Correre senza guardare espone al traffico, a cadute e al passaggio proprio sotto le facciate pericolanti." }
+                    }
+                },
+                {
+                    bgStart: "strada_2_inizio.jpg",
+                    bgSuccess: "strada_2_sicuro.jpg",
+                    intro: "Camminate lungo il MARCIAPIEDE accanto a grandi vetrine di negozi, insegne sospese, pali della luce e cavi aerei. All'improvviso...",
+                    quake: "TERREMOTO! Le vetrine vibrano, i lampioni oscillano e i cavi elettrici ondeggiano!",
+                    options: {
+                        A: { text: "A: Ci allontaniamo rapidamente da vetrine, insegne, pali e cavi, accovacciandoci al centro.", correct: true,
+                             title: "Scelta Corretta!", sub: "Lontano da vetri e cavi elettrici.",
+                             exp: "Le vetrine possono esplodere proiettando schegge, mentre pali e cavi elettrici possono spezzarsi o cadere." },
+                        B: { text: "B: Ci appoggiamo al lampione della luce per non perdere l'equilibrio.", correct: false,
+                             title: "Scelta Errata!", sub: "Pericolo di caduta e folgorazione.",
+                             exp: "Pali dell'illuminazione e linee aeree possono abbattersi al suolo o rilasciare cavi sotto tensione." },
+                        C: { text: "C: Entriamo di corsa dentro il negozio per ripararci.", correct: false,
+                             title: "Scelta Errata!", sub: "Attraversamento rischioso di vetrine.",
+                             exp: "Entrare in un edificio durante la scossa significa passare proprio sotto insegne e vetrate in frantumi." }
+                    }
+                },
+                {
+                    bgStart: "strada_3_inizio.jpg",
+                    bgSuccess: "strada_3_sicuro.jpg",
+                    intro: "Siete IN AUTO con papà alla guida su una strada extraurbana. All'improvviso l'auto inizia a sbandare come se avesse una gomma a terra...",
+                    quake: "TERREMOTO! È una forte scossa! Come ci si comporta quando si è in automobile?",
+                    options: {
+                        A: { text: "A: Fermiamo l'auto proprio sotto il cavalcavia o accanto a un grande albero.", correct: false,
+                             title: "Scelta Errata!", sub: "Pericolo crollo sovrastrutture.",
+                             exp: "Ponti, cavalcavia, alberi ad alto fusto e tralicci possono crollare sull'abitacolo durante il sisma." },
+                        B: { text: "B: Slacciamo le cinture e scendiamo subito dall'auto mentre la terra trema.", correct: false,
+                             title: "Scelta Errata!", sub: "Esposti al traffico e alle cadute.",
+                             exp: "L'abitacolo offre protezione dai detriti leggeri e mantiene la stabilità: non bisogna uscire finché dura la scossa." },
+                        C: { text: "C: Accostiamo in uno spazio aperto lontano da ponti e alberi, restando in auto con le cinture.", correct: true,
+                             title: "Scelta Corretta!", sub: "Sosta sicura e protetta.",
+                             exp: "Accostare senza intralciare i soccorsi in un punto libero da ostacoli e restare in auto è la manovra più sicura." }
+                    }
+                },
+                {
+                    bgStart: "strada_4_inizio.jpg",
+                    bgSuccess: "strada_4_sicuro.jpg",
+                    intro: "State camminando lungo un viale e state per attraversare un CAVALCAVIA / SOTTOPASSO stradale. Improvvisamente...",
+                    quake: "TERREMOTO! La struttura sopraelevata vibra intensamente e cade polvere di cemento!",
+                    options: {
+                        A: { text: "A: Acceleriamo il passo per passare sotto il ponte prima che finisca la scossa.", correct: false,
+                             title: "Errore Grave!", sub: "Sotto una struttura critica.",
+                             exp: "Non bisogna mai attraversare o sostare sotto ponti, cavalcavia o sottopassi durante un terremoto." },
+                        B: { text: "B: Ci fermiamo a debita distanza dalla struttura in campo aperto e proteggiamo la testa.", correct: true,
+                             title: "Scelta Corretta!", sub: "Distanza di sicurezza rispettata.",
+                             exp: "Mantenersi lontani dalle spalle e dall'impalcato del cavalcavia evita il rischio di crolli o caduta di giunti." },
+                        C: { text: "C: Saliamo sulle scale laterali del cavalcavia per vedere meglio cosa succede.", correct: false,
+                             title: "Scelta Errata!", sub: "Scale esposte al sisma.",
+                             exp: "Le scale esterne e le rampe sopraelevate sono particolarmente vulnerabili alle sollecitazioni sismiche." }
+                    }
+                },
+                {
+                    bgStart: "strada_5_inizio.jpg",
+                    bgSuccess: "strada_5_sicuro.jpg",
+                    intro: "La scossa principale è appena terminata e avete raggiunto una PIAZZA VERDE APERTA. Papà si accorge di aver dimenticato le chiavi di casa nel bar poco distante...",
+                    quake: "DOPO LA SCOSSA: Qual è il comportamento corretto da tenere nell'area aperta?",
+                    options: {
+                        A: { text: "A: Torniamo subito nel bar tra i palazzi per recuperare le chiavi.", correct: false,
+                             title: "Scelta Errata!", sub: "Rischio scosse di assestamento.",
+                             exp: "Dopo un terremoto forte seguono sempre repliche (scosse di assestamento) che possono far crollare edifici già lesionati." },
+                        B: { text: "B: Ci avviciniamo ai muri dei palazzi per chiedere informazioni ai vicini.", correct: false,
+                             title: "Scelta Errata!", sub: "Zona ancora pericolosa.",
+                             exp: "Fino ai controlli dei tecnici della Protezione Civile bisogna restare a distanza di sicurezza dagli edifici." },
+                        C: { text: "C: Restiamo al centro dell'area aperta di raccolta lontano da edifici e alberi.", correct: true,
+                             title: "Ottima Scelta!", sub: "Attesa sicura nell'area di raccolta.",
+                             exp: "Rimanere negli spazi aperti e nei punti di raccolta consente di attendere in sicurezza ed evitare intralci ai soccorritori." }
+                    }
+                }
+            ],
+            quiz: [
+                {
+                    q: "Domanda 1: Se sei a piedi in città durante una scossa, dove devi spostarti?",
+                    a1: "Sotto il balcone o il portone più vicino",
+                    a2: "Al centro di una piazza o spazio aperto, lontano dagli edifici",
+                    a3: "Accanto a un lampione o a una vetrina",
+                    correctIndex: 2
+                },
+                {
+                    q: "Domanda 2: Cosa devi fare se avverti un terremoto mentre sei in automobile?",
+                    a1: "Accostare lontano da ponti, alberi e cavi, restando in auto con le cinture",
+                    a2: "Fermarti sotto un cavalcavia per ripararti",
+                    a3: "Scendere subito dall'auto e correre in mezzo alla carreggiata",
+                    correctIndex: 1
+                },
+                {
+                    q: "Domanda 3: Perché in strada bisogna allontanarsi da vetrine, pali e cavi elettrici?",
+                    a1: "Perché fanno troppo rumore",
+                    a2: "Per evitare intralcio ai pedoni",
+                    a3: "Perché i vetri possono esplodere e i pali o i cavi possono cadere",
+                    correctIndex: 3
+                },
+                {
+                    q: "Domanda 4: Se stai per attraversare un ponte o un cavalcavia quando inizia la scossa, cosa fai?",
+                    a1: "Corri velocemente sotto il ponte per superarlo",
+                    a2: "Ti fermi a distanza in un punto aperto senza attraversarlo",
+                    a3: "Ti appoggi al pilastro del ponte",
+                    correctIndex: 2
+                },
+                {
+                    q: "Domanda 5: Appena terminata una scossa in città, perché non bisogna rientrare negli edifici?",
+                    a1: "Per il rischio di crolli dovuti alle scosse di assestamento",
+                    a2: "Perché le porte sono sempre bloccate",
+                    a3: "Perché bisogna aspettare almeno una settimana",
+                    correctIndex: 1
+                }
+            ]
         }
-    ];
+    };
 
     document.body.addEventListener('click', function unlockAudio() {
         if(audioIntro.paused && document.getElementById('intro-screen').style.display !== 'none') {
@@ -594,7 +779,8 @@
         document.getElementById('intro-screen').style.display = 'flex';
     }
 
-    function startSchoolModule() {
+    function startModule(moduleKey) {
+        currentModuleKey = moduleKey;
         audioIntro.pause(); 
         hideAllScreens();
         document.getElementById('game-screen').style.display = 'block';
@@ -605,9 +791,10 @@
     }
 
     function loadLevel(index) {
+        let levelsData = modulesConfig[currentModuleKey].levels;
         let level = levelsData[index];
         updateStats();
-        document.getElementById('level-indicator').innerText = "Scenario " + (index + 1) + " / 5";
+        document.getElementById('level-indicator').innerText = "Scenario " + (index + 1) + " / " + levelsData.length;
         document.getElementById('scene-bg').style.backgroundImage = "url('" + level.bgStart + "')";
         document.getElementById('result-callout').classList.remove('show');
         
@@ -631,7 +818,7 @@
     }
 
     function startEarthquake() {
-        let level = levelsData[currentLevelIndex];
+        let level = modulesConfig[currentModuleKey].levels[currentLevelIndex];
         document.getElementById('action-btn').style.display = 'none';
         document.getElementById('dialogue-text').innerText = level.quake;
         
@@ -660,6 +847,7 @@
         audioQuake.pause(); audioQuake.currentTime = 0;
         document.getElementById('ui-layer').style.display = 'none';
         
+        let levelsData = modulesConfig[currentModuleKey].levels;
         let level = levelsData[currentLevelIndex];
         let selectedOption;
         let isSuccess = false;
@@ -704,7 +892,7 @@
             if (lives <= 0) {
                 calloutBtn.innerText = "Vite esaurite! Ricomincia dall'inizio";
                 calloutBtn.style.backgroundColor = "#8b0000"; 
-                calloutBtn.onclick = () => { startSchoolModule(); }; 
+                calloutBtn.onclick = () => { startModule(currentModuleKey); }; 
             } else {
                 calloutBtn.innerText = "Riprova lo scenario (" + lives + " vite)";
                 calloutBtn.style.backgroundColor = "#e74c3c"; 
@@ -722,6 +910,7 @@
 
     function showPostGame() {
         hideAllScreens();
+        document.getElementById('post-game-text').innerText = modulesConfig[currentModuleKey].postGameMsg;
         document.getElementById('post-game-screen').style.display = 'flex';
         audioIntro.currentTime = 0; audioIntro.play().catch(() => {});
     }
@@ -742,45 +931,8 @@
         loadQuestion(currentQuiz);
     }
 
-    const quizQuestions = [
-        {
-            q: "Domanda 1: Qual è l'errore più pericoloso durante un terremoto?",
-            a1: "Nascondersi sotto il tavolo",
-            a2: "Scappare immediatamente per le scale",
-            a3: "Allontanarsi dalle finestre",
-            correctIndex: 2
-        },
-        {
-            q: "Domanda 2: Cosa significa la regola 'Drop, Cover, Hold on'?",
-            a1: "Abbassati, Riparati, Tieniti forte",
-            a2: "Corri, Copriti, Grida",
-            a3: "Guarda, Ascolta, Scappa",
-            correctIndex: 1
-        },
-        {
-            q: "Domanda 3: Se ti trovi in un corridoio senza banchi, cosa fai?",
-            a1: "Cerchi la finestra più vicina",
-            a2: "Corri nella tua aula",
-            a3: "Ti accovacci vicino a un muro portante",
-            correctIndex: 3
-        },
-        {
-            q: "Domanda 4: Al Punto di Raccolta, perché non devi tornare in classe a prendere lo zaino?",
-            a1: "Perché il professore si arrabbia",
-            a2: "Per il grave rischio di crollo da scosse di assestamento",
-            a3: "Perché lo zaino si è sicuramente rovinato",
-            correctIndex: 2
-        },
-        {
-            q: "Domanda 5: Nel laboratorio di scienze, qual è il pericolo principale oltre ai calcinacci?",
-            a1: "Che si spenga la luce",
-            a2: "I computer che si rompono",
-            a3: "Lo sversamento di sostanze chimiche e vetri rotti",
-            correctIndex: 3
-        }
-    ];
-
     function checkQuiz(selectedIndex) {
+        let quizQuestions = modulesConfig[currentModuleKey].quiz;
         let isCorrect = (selectedIndex === quizQuestions[currentQuiz].correctIndex);
         
         if(isCorrect) {
@@ -798,6 +950,7 @@
     }
 
     function loadQuestion(index) {
+        let quizQuestions = modulesConfig[currentModuleKey].quiz;
         document.getElementById('quiz-question').innerText = quizQuestions[index].q;
         let btns = document.getElementById('quiz-answers').getElementsByTagName('button');
         btns[0].innerText = quizQuestions[index].a1;
@@ -808,6 +961,7 @@
     function showCertificate() {
         hideAllScreens();
         document.getElementById('cert-name-display').innerText = playerName;
+        document.getElementById('cert-desc-display').innerText = modulesConfig[currentModuleKey].certDesc;
         document.getElementById('certificate-screen').style.display = 'flex';
         audioIntro.currentTime = 0; audioIntro.play().catch(() => {});
     }
