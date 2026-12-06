@@ -619,8 +619,7 @@
                 {
                     bgStart: "strada_1_inizio.jpg",
                     bgSuccess: "strada_1_sicuro.jpg",
-                    audioIntro: "a_passeggio_per_strada.mp3",
-                    audioFallback: "rumori_di_strada.mp3",
+                    audioIntro: "rumori_di_strada.mp3",
                     hasQuake: true,
                     intro: "Stai passeggiando con papà e mamma in una VIA DEL CENTRO STORICO, circondata da palazzi con balconi e cornicioni. Improvvisamente...",
                     quake: "TERREMOTO! Calcinacci e tegole iniziano a staccarsi dai cornicioni! Cosa fate subito?",
@@ -639,8 +638,7 @@
                 {
                     bgStart: "strada_2_inizio.jpg",
                     bgSuccess: "strada_2_sicuro.jpg",
-                    audioIntro: "a_passeggio_per_strada.mp3",
-                    audioFallback: "rumori_di_strada.mp3",
+                    audioIntro: "rumori_di_strada.mp3",
                     hasQuake: true,
                     intro: "Camminate lungo il MARCIAPIEDE accanto a grandi vetrine di negozi, insegne sospese, pali della luce e cavi aerei. All'improvviso...",
                     quake: "TERREMOTO! Le vetrine vibrano, i lampioni oscillano e i cavi elettrici ondeggiano!",
@@ -913,23 +911,13 @@
         audioQuake.currentTime = 0;
     }
 
-    function playAmbientAudio(src, loop = true, fallbackSrc = null) {
+    function playAmbientAudio(src, loop = true) {
         audioBg.onerror = null;
         audioBg.pause();
         if (!src) {
             audioBg.removeAttribute('src');
             audioBg.load();
             return;
-        }
-        if (fallbackSrc) {
-            audioBg.onerror = function() {
-                audioBg.onerror = null;
-                audioBg.src = fallbackSrc;
-                audioBg.loop = loop;
-                audioBg.volume = 1.0;
-                audioBg.load();
-                audioBg.play().catch(() => {});
-            };
         }
         audioBg.src = src;
         audioBg.loop = loop;
@@ -1038,7 +1026,7 @@
 
         if (level.audioIntro) {
             let isOneShot = (level.audioIntro === "aprire_e_chiudere_la_porta.mp3");
-            playAmbientAudio(level.audioIntro, !isOneShot, level.audioFallback || null);
+            playAmbientAudio(level.audioIntro, !isOneShot);
         }
     }
 
