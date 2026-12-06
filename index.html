@@ -192,9 +192,6 @@
             padding: 2px 8px;
             border-radius: 10px;
         }
-        
-        .menu-card.locked { opacity: 0.6; filter: grayscale(80%); cursor: not-allowed; }
-        .menu-card.locked:hover { transform: none; box-shadow: none; border-color: transparent; }
 
         /* --- SCHERMATE DI GIOCO --- */
         #game-screen { display: none; width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
@@ -329,6 +326,7 @@
 
 <audio id="audio-intro" src="intro.mp3" loop preload="auto"></audio>
 <audio id="audio-bg" src="classe.mp3" loop preload="auto"></audio>
+<audio id="audio-sfx" preload="auto"></audio>
 <audio id="audio-quake" src="boato.mp3" preload="auto"></audio>
 <audio id="audio-success" src="successo.mp3" preload="auto"></audio>
 <audio id="audio-error" src="errato.mp3" preload="auto"></audio>
@@ -470,6 +468,7 @@
 
     const audioIntro = document.getElementById('audio-intro');
     const audioBg = document.getElementById('audio-bg');
+    const audioSfx = document.getElementById('audio-sfx');
     const audioQuake = document.getElementById('audio-quake');
     const audioSuccess = document.getElementById('audio-success');
     const audioError = document.getElementById('audio-error');
@@ -482,6 +481,8 @@
                 {
                     bgStart: "ragazzo_seduto_a_scuola.jpg",
                     bgSuccess: "ragazzo_sotto_il_banchetto.jpg",
+                    audioIntro: "classe.mp3",
+                    hasQuake: true,
                     intro: "Sei nella tua AULA. È una normale mattinata di lezioni, stai prendendo appunti. Improvvisamente senti un boato sordo...",
                     quake: "TERREMOTO! La terra trema forte, i libri cadono. Hai pochi secondi per reagire!",
                     options: {
@@ -499,6 +500,8 @@
                 {
                     bgStart: "classe_in_laboratorio.jpg",
                     bgSuccess: "posizione_con_terremoto_in_laboratorio.jpg",
+                    audioIntro: "classe.mp3",
+                    hasQuake: true,
                     intro: "Sei nel LABORATORIO DI CHIMICA. Sul bancone ci sono provette e sostanze pericolose. All'improvviso...",
                     quake: "TERREMOTO! I vetri tremano e le provette rischiano di cadere. Reagisci!",
                     options: {
@@ -516,6 +519,8 @@
                 {
                     bgStart: "ragazzo_sta_in_corridoio.jpg",
                     bgSuccess: "bambino_accovacciato_in_corridoio.jpg",
+                    audioIntro: "classe.mp3",
+                    hasQuake: true,
                     intro: "Sei uscito un attimo in CORRIDOIO. L'ambiente è vuoto, non ci sono banchi. All'improvviso...",
                     quake: "TERREMOTO! Il pavimento sussulta, l'intonaco cade. Non hai un tavolo per ripararti!",
                     options: {
@@ -533,6 +538,8 @@
                 {
                     bgStart: "in_palestra.jpg",
                     bgSuccess: "terremoto_in_palestra.jpg",
+                    audioIntro: "classe.mp3",
+                    hasQuake: true,
                     intro: "Ora di educazione fisica. Stai facendo esercizi al centro della PALESTRA...",
                     quake: "TERREMOTO! I canestri e le grandi vetrate oscillano pericolosamente!",
                     options: {
@@ -550,6 +557,8 @@
                 {
                     bgStart: "evacuazione_classe.jpg", 
                     bgSuccess: "punto_di_raccolta.jpg",
+                    audioIntro: "classe.mp3",
+                    hasQuake: true,
                     intro: "La scossa è finita. Viene diramato l'ordine di EVACUAZIONE. Ti accorgi di aver lasciato il telefono e lo zaino...",
                     quake: "EMERGENZA: Devi evacuare l'edificio in modo sicuro. Scegli rapidamente il tuo comportamento!",
                     options: {
@@ -610,6 +619,8 @@
                 {
                     bgStart: "strada_1_inizio.jpg",
                     bgSuccess: "strada_1_sicuro.jpg",
+                    audioIntro: "a_passeggio_per_strada.mp3",
+                    hasQuake: true,
                     intro: "Stai passeggiando con papà e mamma in una VIA DEL CENTRO STORICO, circondata da palazzi con balconi e cornicioni. Improvvisamente...",
                     quake: "TERREMOTO! Calcinacci e tegole iniziano a staccarsi dai cornicioni! Cosa fate subito?",
                     options: {
@@ -627,6 +638,8 @@
                 {
                     bgStart: "strada_2_inizio.jpg",
                     bgSuccess: "strada_2_sicuro.jpg",
+                    audioIntro: "a_passeggio_per_strada.mp3",
+                    hasQuake: true,
                     intro: "Camminate lungo il MARCIAPIEDE accanto a grandi vetrine di negozi, insegne sospese, pali della luce e cavi aerei. All'improvviso...",
                     quake: "TERREMOTO! Le vetrine vibrano, i lampioni oscillano e i cavi elettrici ondeggiano!",
                     options: {
@@ -644,6 +657,8 @@
                 {
                     bgStart: "strada_3_inizio.jpg",
                     bgSuccess: "strada_3_sicuro.jpg",
+                    audioIntro: "in_automobile.mp3",
+                    hasQuake: true,
                     intro: "Siete IN AUTO con papà alla guida su una strada extraurbana. All'improvviso l'auto inizia a sbandare come se avesse una gomma a terra...",
                     quake: "TERREMOTO! È una forte scossa! Come ci si comporta quando si è in automobile?",
                     options: {
@@ -661,6 +676,8 @@
                 {
                     bgStart: "strada_4_inizio.jpg",
                     bgSuccess: "strada_4_sicuro.jpg",
+                    audioIntro: "rumori_di_strada.mp3",
+                    hasQuake: true,
                     intro: "State camminando lungo un viale e state per attraversare un CAVALCAVIA / SOTTOPASSO stradale. Improvvisamente...",
                     quake: "TERREMOTO! La struttura sopraelevata vibra intensamente e cade polvere di cemento!",
                     options: {
@@ -678,6 +695,9 @@
                 {
                     bgStart: "strada_5_inizio.jpg",
                     bgSuccess: "strada_5_sicuro.jpg",
+                    audioIntro: "rumori_di_strada.mp3",
+                    hasQuake: false,
+                    keepBgOnQuestion: true,
                     intro: "La scossa principale è appena terminata e avete raggiunto una PIAZZA VERDE APERTA. Papà si accorge di aver dimenticato le chiavi di casa nel bar poco distante...",
                     quake: "DOPO LA SCOSSA: Qual è il comportamento corretto da tenere nell'area aperta?",
                     options: {
@@ -738,6 +758,8 @@
                 {
                     bgStart: "casa_1_inizio.jpg",
                     bgSuccess: "casa_1_sicuro.jpg",
+                    audioIntro: "in_cucina.mp3",
+                    hasQuake: true,
                     intro: "Sei a TAVOLA con la tua famiglia per il pranzo. È una giornata tranquilla nell'appartamento. All'improvviso senti un boato sordo...",
                     quake: "TERREMOTO! Il pavimento sussulta, i piatti tremano e i pensili della cucina oscillano forte. Reagisci subito!",
                     options: {
@@ -755,7 +777,9 @@
                 {
                     bgStart: "casa_2_inizio.jpg",
                     bgSuccess: "casa_2_sicuro.jpg",
-                    intro: "Sei in CAMERA DA LETTO a studiare alla tua scrivania. All'improvviso...",
+                    audioIntro: "giocare_in_cameretta.mp3",
+                    hasQuake: true,
+                    intro: "Sei in CAMERA DA LETTO a studiare e giocare alla tua scrivania. All'improvviso...",
                     quake: "TERREMOTO! La stanza trema violentemente, la libreria oscilla e i libri cadono. Non ci sono tavoli robusti vicini!",
                     options: {
                         A: { text: "A: Corro subito in soggiorno a cercare i miei genitori.", correct: false, 
@@ -772,6 +796,9 @@
                 {
                     bgStart: "casa_3_inizio.jpg",
                     bgSuccess: "casa_3_sicuro.jpg",
+                    audioIntro: null,
+                    hasQuake: false,
+                    audioSuccessCustom: "chiudere_manetta_gas.mp3",
                     intro: "La forte scossa è finita. Vi state preparando ad abbandonare l'appartamento per sicurezza. Prima di uscire...",
                     quake: "PREVENZIONE: Come mettete in sicurezza la casa prima di uscire per prevenire incendi o esplosioni?",
                     options: {
@@ -789,6 +816,8 @@
                 {
                     bgStart: "casa_4_inizio.jpg",
                     bgSuccess: "casa_4_sicuro.jpg",
+                    audioIntro: null,
+                    hasQuake: false,
                     intro: "La famiglia è all'ingresso, pronta a evacuare. Vicino alla porta c'è la 'safety bag' (zaino di emergenza).",
                     quake: "KIT DI EMERGENZA: Cosa è fondamentale portare via con voi per le prime ore all'aperto?",
                     options: {
@@ -807,11 +836,15 @@
                     bgStart: "casa_5_inizio.jpg",
                     bgSuccess: "casa_5_sicuro.jpg",
                     bgFinal: "casa_area_attesa.jpg",
+                    audioIntro: "aprire_e_chiudere_la_porta.mp3",
+                    hasQuake: false,
+                    audioSuccessCustom: "scendere_le_scale.mp3",
+                    audioFinalCustom: "rumori_di_strada.mp3",
                     finalBtnText: "Raggiungi l'Area di Attesa →",
                     finalTitle: "In salvo nell'Area di Attesa!",
                     finalSub: "Lontani da edifici, cornicioni e linee elettriche.",
                     finalExp: "Una volta usciti dal condominio, raggiungete subito l'Area di Attesa prevista dal Piano di Protezione Civile comunale (piazze, parchi o spazi ampi e liberi), restando insieme e seguendo le indicazioni dei soccorritori.",
-                    intro: "Siete sul pianerottolo del condominio con lo zaino d'emergenza e la torcia. Dovete scendere in strada per mettervi in salvo...",
+                    intro: "Aprite la porta dell'appartamento e uscite sul pianerottolo con lo zaino d'emergenza e la torcia. Dovete scendere in strada...",
                     quake: "EVACUAZIONE: Come procedete per lasciare il palazzo e raggiungere lo spazio aperto?",
                     options: {
                         A: { text: "A: Prendiamo l'ascensore per fare più in fretta.", correct: false, 
@@ -866,6 +899,34 @@
         }
     };
 
+    function stopSceneAudio() {
+        audioBg.pause();
+        audioBg.currentTime = 0;
+        audioSfx.pause();
+        audioSfx.currentTime = 0;
+        audioQuake.pause();
+        audioQuake.currentTime = 0;
+    }
+
+    function playAmbientAudio(src, loop = true) {
+        audioBg.pause();
+        audioBg.currentTime = 0;
+        if (!src) return;
+        audioBg.src = src;
+        audioBg.loop = loop;
+        audioBg.volume = 0.55;
+        audioBg.play().catch(() => {});
+    }
+
+    function playCustomSfx(src) {
+        audioSfx.pause();
+        audioSfx.currentTime = 0;
+        if (!src) return;
+        audioSfx.src = src;
+        audioSfx.volume = 0.85;
+        audioSfx.play().catch(() => {});
+    }
+
     document.body.addEventListener('click', function unlockAudio() {
         if(audioIntro.paused && document.getElementById('intro-screen').style.display !== 'none') {
             audioIntro.play().catch(() => {});
@@ -899,17 +960,20 @@
 
     function exitGame() {
         hideAllScreens();
-        audioIntro.pause(); audioBg.pause();
+        audioIntro.pause();
+        stopSceneAudio();
         document.getElementById('exit-screen').style.display = 'flex';
     }
 
     function openModuleMenu() {
         hideAllScreens();
+        stopSceneAudio();
         document.getElementById('module-menu-screen').style.display = 'flex';
     }
 
     function goBackToIntro() {
         hideAllScreens();
+        stopSceneAudio();
         document.getElementById('intro-screen').style.display = 'flex';
     }
 
@@ -925,6 +989,7 @@
     }
 
     function loadLevel(index) {
+        stopSceneAudio();
         let levelsData = modulesConfig[currentModuleKey].levels;
         let level = levelsData[index];
         updateStats();
@@ -947,8 +1012,11 @@
         btn.style.display = 'inline-block';
         btn.onclick = startEarthquake;
 
-        audioBg.volume = 0.5;
-        audioBg.play().catch(() => {});
+        if (level.audioIntro) {
+            // Se è un suono breve d'azione (es. aprire porta), non metterlo in loop infinito
+            let isOneShot = (level.audioIntro === "aprire_e_chiudere_la_porta.mp3");
+            playAmbientAudio(level.audioIntro, !isOneShot);
+        }
     }
 
     function startEarthquake() {
@@ -956,9 +1024,13 @@
         document.getElementById('action-btn').style.display = 'none';
         document.getElementById('dialogue-text').innerText = level.quake;
         
-        audioBg.pause();
-        document.getElementById('scene-bg').classList.add('shake');
-        audioQuake.play().catch(() => {});
+        if (level.hasQuake !== false) {
+            audioBg.pause();
+            document.getElementById('scene-bg').classList.add('shake');
+            audioQuake.play().catch(() => {});
+        } else if (!level.keepBgOnQuestion) {
+            audioBg.pause();
+        }
         
         document.getElementById('choices-container').style.display = 'block';
         document.getElementById('timer-container').style.display = 'block';
@@ -979,6 +1051,7 @@
         clearInterval(timerInterval);
         document.getElementById('scene-bg').classList.remove('shake');
         audioQuake.pause(); audioQuake.currentTime = 0;
+        audioBg.pause();
         document.getElementById('ui-layer').style.display = 'none';
         
         let levelsData = modulesConfig[currentModuleKey].levels;
@@ -996,10 +1069,18 @@
         }
 
         if(selectedOption.correct) {
-            audioSuccess.play().catch(() => {}); isSuccess = true; points += 100;
+            isSuccess = true;
+            points += 100;
             document.getElementById('scene-bg').style.backgroundImage = "url('" + level.bgSuccess + "')";
+            if (level.audioSuccessCustom) {
+                playCustomSfx(level.audioSuccessCustom);
+            } else {
+                audioSuccess.play().catch(() => {});
+            }
         } else {
-            audioError.play().catch(() => {}); isSuccess = false; lives -= 1;
+            audioError.play().catch(() => {});
+            isSuccess = false;
+            lives -= 1;
         }
 
         updateStats();
@@ -1021,6 +1102,9 @@
                     document.getElementById('callout-title').innerText = level.finalTitle;
                     document.getElementById('callout-subtitle').innerText = level.finalSub;
                     document.getElementById('callout-text').innerText = level.finalExp;
+                    if (level.audioFinalCustom) {
+                        playCustomSfx(level.audioFinalCustom);
+                    }
                     if (currentLevelIndex < levelsData.length - 1) {
                         calloutBtn.innerText = "Prossimo Scenario";
                         calloutBtn.style.backgroundColor = "#2980b9";
@@ -1061,6 +1145,7 @@
     }
 
     function showPostGame() {
+        stopSceneAudio();
         hideAllScreens();
         document.getElementById('post-game-text').innerText = modulesConfig[currentModuleKey].postGameMsg;
         document.getElementById('post-game-screen').style.display = 'flex';
