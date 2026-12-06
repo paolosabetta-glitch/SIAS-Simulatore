@@ -15,6 +15,22 @@
 
         * {
             box-sizing: border-box;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        input[type="text"] {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+
+        img {
+            -webkit-user-drag: none;
+            pointer-events: none;
         }
 
         body {
@@ -208,6 +224,17 @@
             left: 0;
             transition: filter 0.3s;
         }
+
+        #scene-watermark {
+            position: absolute;
+            top: 52px;
+            right: 18px;
+            width: 44px;
+            height: 44px;
+            opacity: 0.72;
+            z-index: 9;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+        }
         
         .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both infinite; filter: blur(1px); }
         @keyframes shake {
@@ -306,6 +333,7 @@
             .btn { font-size: 0.85rem; padding: 8px 10px; }
             .footer-info { font-size: 0.7rem; padding: 0 10px; }
             #btn-exit-game { top: 14px; bottom: auto; left: 14px; right: auto; }
+            #scene-watermark { width: 34px; height: 34px; top: 46px; right: 12px; }
         }
 
         @media print {
@@ -322,7 +350,7 @@
         }
     </style>
 </head>
-<body>
+<body oncontextmenu="return false;" ondragstart="return false;">
 
 <audio id="audio-intro" src="intro.mp3" loop preload="auto"></audio>
 <audio id="audio-bg" preload="none"></audio>
@@ -377,6 +405,7 @@
 
     <div id="game-screen">
         <div id="scene-bg"></div>
+        <img id="scene-watermark" src="logo.png" alt="OGVL">
         <div id="stats-bar">
             <div>Vite: <span id="lives">3</span> ❤️</div>
             <div id="level-indicator">Scenario 1 / 5</div>
