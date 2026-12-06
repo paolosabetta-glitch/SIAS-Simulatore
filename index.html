@@ -367,9 +367,10 @@
                 <h3>Per Strada</h3>
                 <span class="badge-active">✅ Attivo</span>
             </div>
-            <div class="menu-card locked" onclick="alert('Lo scenario per la Casa è in fase di sviluppo. Torna presto!')">
+            <div class="menu-card" onclick="startModule('casa')">
                 <img src="menu_casa.jpg" alt="Modulo Casa">
-                <h3>A Casa 🔒</h3>
+                <h3>A Casa</h3>
+                <span class="badge-active">✅ Attivo</span>
             </div>
         </div>
 
@@ -729,6 +730,139 @@
                     correctIndex: 1
                 }
             ]
+        },
+        casa: {
+            postGameMsg: "Hai affrontato tutti gli scenari domestici. Vuoi verificare le tue conoscenze e ottenere l'Attestato Ufficiale OGVL?",
+            certDesc: "ha completato con successo il Modulo 3 (A Casa) del Simulatore Interattivo OGVL, dimostrando padronanza e prontezza nell'applicare le procedure di autoprotezione in ambiente domestico.",
+            levels: [
+                {
+                    bgStart: "casa_1_inizio.jpg",
+                    bgSuccess: "casa_1_sicuro.jpg",
+                    intro: "Sei a TAVOLA con la tua famiglia per il pranzo. È una giornata tranquilla nell'appartamento. All'improvviso senti un boato sordo...",
+                    quake: "TERREMOTO! Il pavimento sussulta, i piatti tremano e i pensili della cucina oscillano forte. Reagisci subito!",
+                    options: {
+                        A: { text: "A: Mi alzo di scatto e corro subito nel corridoio o verso la porta.", correct: false, 
+                             title: "Scelta Errata!", sub: "Esposto a crolli interni.", 
+                             exp: "Durante la scossa è pericolosissimo muoversi: rischi di cadere o essere colpito da oggetti e calcinacci che si staccano dai soffitti." },
+                        B: { text: "B: Ci ripariamo subito sotto il tavolo robusto afferrandone le gambe.", correct: true, 
+                             title: "Scelta Corretta!", sub: "Riparati e protetti.", 
+                             exp: "Trovare riparo sotto un tavolo resistente o un letto ('Drop, Cover, Hold on') ti protegge dalla caduta di intonaci, vetri e oggetti pesanti." },
+                        C: { text: "C: Vado vicino ai fornelli o ai pensili per controllare cosa succede.", correct: false, 
+                             title: "Scelta Errata!", sub: "Zona ad alto rischio.", 
+                             exp: "La cucina ha molti pericoli: i pensili possono aprirsi e farti cadere addosso oggetti pesanti o vetri, ed è facile essere colpiti." }
+                    }
+                },
+                {
+                    bgStart: "casa_2_inizio.jpg",
+                    bgSuccess: "casa_2_sicuro.jpg",
+                    intro: "Sei in CAMERA DA LETTO a studiare alla tua scrivania. All'improvviso...",
+                    quake: "TERREMOTO! La stanza trema violentemente, la libreria oscilla e i libri cadono. Non ci sono tavoli robusti vicini!",
+                    options: {
+                        A: { text: "A: Corro subito in soggiorno a cercare i miei genitori.", correct: false, 
+                             title: "Scelta Errata!", sub: "Spostamento pericoloso.", 
+                             exp: "Muoversi durante una scossa violenta è molto difficile e rischioso. Cerca invece il riparo più vicino nella stanza in cui ti trovi." },
+                        B: { text: "B: Mi metto vicino alla finestra per vedere cosa succede fuori.", correct: false, 
+                             title: "Scelta Errata!", sub: "Rischio vetri.", 
+                             exp: "Le finestre e i vetri possono rompersi ed esplodere a causa delle sollecitazioni sismiche. Mantieniti sempre a distanza." },
+                        C: { text: "C: Mi rannicchio a terra tra il letto e il comodino, proteggendo la testa con un cuscino.", correct: true, 
+                             title: "Scelta Corretta!", sub: "Posizione di sicurezza.", 
+                             exp: "In assenza di un tavolo, rannicchiarsi a terra ('Drop') vicino a un letto o a un muro portante interno, coprendosi la testa con un cuscino, è la difesa migliore." }
+                    }
+                },
+                {
+                    bgStart: "casa_3_inizio.jpg",
+                    bgSuccess: "casa_3_sicuro.jpg",
+                    intro: "La forte scossa è finita. Vi state preparando ad abbandonare l'appartamento per sicurezza. Prima di uscire...",
+                    quake: "PREVENZIONE: Come mettete in sicurezza la casa prima di uscire per prevenire incendi o esplosioni?",
+                    options: {
+                        A: { text: "A: Chiudiamo subito il rubinetto generale del gas (e dell'acqua).", correct: true, 
+                             title: "Scelta Corretta!", sub: "Impianti in sicurezza.", 
+                             exp: "Chiudere il gas è la priorità assoluta per evitare fughe e incendi post-terremoto. L'impianto elettrico si stacca solo se ci sono danni visibili o acqua, per non togliere corrente a sistemi essenziali se tutto è integro." },
+                        B: { text: "B: Stacchiamo l'interruttore generale dell'elettricità lasciando il gas aperto.", correct: false, 
+                             title: "Errore Grave!", sub: "Rischio fughe di gas.", 
+                             exp: "Il gas è il pericolo numero uno! Una fuga può causare esplosioni. L'elettricità va spenta solo in caso di guasti o se c'è acqua, per non spegnere frigo, acquario o allarmi inutilmente." },
+                        C: { text: "C: Usciamo subito di corsa senza toccare nulla per fare prima.", correct: false, 
+                             title: "Scelta Errata!", sub: "Messa in sicurezza trascurata.", 
+                             exp: "Uscire senza chiudere il gas espone l'abitazione e l'intero condominio a gravissimi rischi di incendio o esplosioni secondarie." }
+                    }
+                },
+                {
+                    bgStart: "casa_4_inizio.jpg",
+                    bgSuccess: "casa_4_sicuro.jpg",
+                    intro: "La famiglia è all'ingresso, pronta a evacuare. Vicino alla porta c'è la 'safety bag' (zaino di emergenza).",
+                    quake: "KIT DI EMERGENZA: Cosa è fondamentale portare via con voi per le prime ore all'aperto?",
+                    options: {
+                        A: { text: "A: Raccolgo rapidamente computer, videogiochi e oggetti preziosi.", correct: false, 
+                             title: "Scelta Errata!", sub: "Inutili e ingombranti.", 
+                             exp: "Non perdere tempo a cercare oggetti materiali. In emergenza contano solo la sicurezza e le risorse di prima necessità." },
+                        B: { text: "B: Prendiamo lo zaino di emergenza con acqua, torcia, documenti e primo soccorso.", correct: true, 
+                             title: "Ottima Decisione!", sub: "Risorse vitali.", 
+                             exp: "Avere una 'safety bag' pronta all'ingresso con acqua, torcia, documenti, radio a pile e kit medico è essenziale per le prime ore fuori casa." },
+                        C: { text: "C: Prendiamo borse e valigie grandi con molti vestiti e provviste pesanti.", correct: false, 
+                             title: "Scelta Errata!", sub: "Difficile da trasportare.", 
+                             exp: "Zaini pesanti o ingombranti rallentano l'evacuazione e possono ostacolarti lungo le scale. Porta solo il kit d'emergenza essenziale." }
+                    }
+                },
+                {
+                    bgStart: "casa_5_inizio.jpg",
+                    bgSuccess: "casa_5_sicuro.jpg",
+                    bgFinal: "casa_area_attesa.jpg",
+                    finalBtnText: "Raggiungi l'Area di Attesa →",
+                    finalTitle: "In salvo nell'Area di Attesa!",
+                    finalSub: "Lontani da edifici, cornicioni e linee elettriche.",
+                    finalExp: "Una volta usciti dal condominio, raggiungete subito l'Area di Attesa prevista dal Piano di Protezione Civile comunale (piazze, parchi o spazi ampi e liberi), restando insieme e seguendo le indicazioni dei soccorritori.",
+                    intro: "Siete sul pianerottolo del condominio con lo zaino d'emergenza e la torcia. Dovete scendere in strada per mettervi in salvo...",
+                    quake: "EVACUAZIONE: Come procedete per lasciare il palazzo e raggiungere lo spazio aperto?",
+                    options: {
+                        A: { text: "A: Prendiamo l'ascensore per fare più in fretta.", correct: false, 
+                             title: "Scelta Erratissima!", sub: "Pericolo di intrappolamento.", 
+                             exp: "Mai usare l'ascensore durante o dopo un terremoto! Blackout o danni alle guide possono bloccarlo, intrappolandoti all'interno." },
+                        B: { text: "B: Scendiamo con calma a piedi usando le scale, senza correre.", correct: true, 
+                             title: "Discesa Sicura!", sub: "Scale a piedi e con prudenza.", 
+                             exp: "Scendere a piedi lungo le scale tenendosi al corrimano e senza correre è l'unica procedura corretta per evitare cadute, panico e rischi legati all'ascensore." },
+                        C: { text: "C: Scendiamo correndo velocemente per le scale per uscire prima di tutti.", correct: false, 
+                             title: "Scelta Errata!", sub: "Rischio cadute e panico.", 
+                             exp: "Correre sulle scale—che potrebbero essere danneggiate o ingombre—provoca cadute e può innescare pericolose reazioni di panico." }
+                    }
+                }
+            ],
+            quiz: [
+                {
+                    q: "Domanda 1: Qual è la prima regola di autoprotezione se sei in casa durante un terremoto?",
+                    a1: "Prendere l'ascensore e scappare",
+                    a2: "Cercare subito riparo sotto un tavolo, letto o un muro portante",
+                    a3: "Andare sul balcone a chiamare aiuto",
+                    correctIndex: 2
+                },
+                {
+                    q: "Domanda 2: Cosa devi fare con i servizi di casa prima di uscire, a scossa finita?",
+                    a1: "Chiudere il rubinetto del gas (e l'acqua se necessario)",
+                    a2: "Staccare tutto, compreso il salvavita, anche se l'impianto è integro",
+                    a3: "Lasciare tutto acceso per illuminare la casa",
+                    correctIndex: 1
+                },
+                {
+                    q: "Domanda 3: Se non hai un tavolo vicino nella tua stanza, come ti ripari?",
+                    a1: "Ti nascondi dentro un armadio leggero",
+                    a2: "Ti rannicchi vicino al letto o a un muro interno coprendoti la testa",
+                    a3: "Ti metti sotto la finestra per guardare fuori",
+                    correctIndex: 2
+                },
+                {
+                    q: "Domanda 4: Quale di queste è una buona pratica di prevenzione domestica prima di un terremoto?",
+                    a1: "Fissare mobili pesanti e librerie alle pareti",
+                    a2: "Mettere gli oggetti più pesanti sui ripiani alti",
+                    a3: "Tenere le chiavi di casa sempre in cassetti chiusi a chiave",
+                    correctIndex: 1
+                },
+                {
+                    q: "Domanda 5: Una volta fuori dal condominio, dove devi dirigerti con la famiglia?",
+                    a1: "Sotto i balconi dei palazzi vicini",
+                    a2: "In un'area aperta o di attesa prevista dalla Protezione Civile, lontano da edifici",
+                    a3: "Nel garage o nei sotterranei",
+                    correctIndex: 2
+                }
+            ]
         }
     };
 
@@ -879,7 +1013,25 @@
 
         let calloutBtn = document.getElementById('callout-btn');
         if(isSuccess) {
-            if(currentLevelIndex < levelsData.length - 1) {
+            if (level.bgFinal) {
+                calloutBtn.innerText = level.finalBtnText || "Prosegui →";
+                calloutBtn.style.backgroundColor = "#27ae60";
+                calloutBtn.onclick = () => {
+                    document.getElementById('scene-bg').style.backgroundImage = "url('" + level.bgFinal + "')";
+                    document.getElementById('callout-title').innerText = level.finalTitle;
+                    document.getElementById('callout-subtitle').innerText = level.finalSub;
+                    document.getElementById('callout-text').innerText = level.finalExp;
+                    if (currentLevelIndex < levelsData.length - 1) {
+                        calloutBtn.innerText = "Prossimo Scenario";
+                        calloutBtn.style.backgroundColor = "#2980b9";
+                        calloutBtn.onclick = () => { currentLevelIndex++; loadLevel(currentLevelIndex); };
+                    } else {
+                        calloutBtn.innerText = "Completa Simulazione";
+                        calloutBtn.style.backgroundColor = "#f39c12";
+                        calloutBtn.onclick = showPostGame;
+                    }
+                };
+            } else if(currentLevelIndex < levelsData.length - 1) {
                 calloutBtn.innerText = "Prossimo Scenario";
                 calloutBtn.style.backgroundColor = "#2980b9"; 
                 calloutBtn.onclick = () => { currentLevelIndex++; loadLevel(currentLevelIndex); }; 
