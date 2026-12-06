@@ -325,8 +325,8 @@
 <body>
 
 <audio id="audio-intro" src="intro.mp3" loop preload="auto"></audio>
-<audio id="audio-bg" src="classe.mp3" loop preload="auto"></audio>
-<audio id="audio-sfx" preload="auto"></audio>
+<audio id="audio-bg" preload="none"></audio>
+<audio id="audio-sfx" preload="none"></audio>
 <audio id="audio-quake" src="boato.mp3" preload="auto"></audio>
 <audio id="audio-success" src="successo.mp3" preload="auto"></audio>
 <audio id="audio-error" src="errato.mp3" preload="auto"></audio>
@@ -901,29 +901,39 @@
 
     function stopSceneAudio() {
         audioBg.pause();
-        audioBg.currentTime = 0;
+        audioBg.removeAttribute('src');
+        audioBg.load();
         audioSfx.pause();
-        audioSfx.currentTime = 0;
+        audioSfx.removeAttribute('src');
+        audioSfx.load();
         audioQuake.pause();
         audioQuake.currentTime = 0;
     }
 
     function playAmbientAudio(src, loop = true) {
         audioBg.pause();
-        audioBg.currentTime = 0;
-        if (!src) return;
+        if (!src) {
+            audioBg.removeAttribute('src');
+            audioBg.load();
+            return;
+        }
         audioBg.src = src;
         audioBg.loop = loop;
-        audioBg.volume = 0.55;
+        audioBg.volume = 0.6;
+        audioBg.load();
         audioBg.play().catch(() => {});
     }
 
     function playCustomSfx(src) {
         audioSfx.pause();
-        audioSfx.currentTime = 0;
-        if (!src) return;
+        if (!src) {
+            audioSfx.removeAttribute('src');
+            audioSfx.load();
+            return;
+        }
         audioSfx.src = src;
         audioSfx.volume = 0.85;
+        audioSfx.load();
         audioSfx.play().catch(() => {});
     }
 
@@ -1013,7 +1023,6 @@
         btn.onclick = startEarthquake;
 
         if (level.audioIntro) {
-            // Se è un suono breve d'azione (es. aprire porta), non metterlo in loop infinito
             let isOneShot = (level.audioIntro === "aprire_e_chiudere_la_porta.mp3");
             playAmbientAudio(level.audioIntro, !isOneShot);
         }
